@@ -2,7 +2,14 @@
 <!-- Written by tools/gen_logo.py. -->
 <title>iDroid: a blue app icon with a dew drop on it</title>
 <desc>The icon and the drop are the project's own drawings.</desc>
+<defs><linearGradient id="body" x1="0" y1="-68" x2="0" y2="68" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#5AB0FF"/><stop offset="1" stop-color="#0B47C4"/></linearGradient><linearGradient id="drop" x1="0" y1="-104" x2="0" y2="44" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#EAF4FF"/><stop offset="1" stop-color="#BEDCFF"/></linearGradient><linearGradient id="sheen" x1="0" y1="-76" x2="0" y2="-24" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient><clipPath id="tile"><path d="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z"/></clipPath></defs>
 <rect x="-200" y="-200" width="400" height="400" rx="44" fill="#000000"/>
-<path fill="#1E7BFF" d="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z"/>
-<g transform="translate(0 2) scale(0.42)"><path fill="#EAF4FF" d="M0,-104C7,-66 44,-18 44,0C44,24.3 24.3,44 0,44C-24.3,44 -44,24.3 -44,0C-44,-18 -7,-66 0,-104Z"/></g>
+<path fill="url(#body)" d="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z"/>
+<g clip-path="url(#tile)"><ellipse cx="0" cy="-50" rx="62" ry="26" fill="url(#sheen)"/>
+<ellipse cx="-28" cy="-56" rx="26" ry="12" fill="url(#sheen)" opacity="0.6"/>
+</g>
+<path fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3" d="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z"/>
+<g transform="translate(46 44) scale(0.17)"><path fill="#FFFFFF" opacity="0.72" d="M0,-104C7,-66 44,-18 44,0C44,24.3 24.3,44 0,44C-24.3,44 -44,24.3 -44,0C-44,-18 -7,-66 0,-104Z"/></g>
+<g transform="translate(0 2) scale(0.42)"><path fill="url(#drop)" d="M0,-104C7,-66 44,-18 44,0C44,24.3 24.3,44 0,44C-24.3,44 -44,24.3 -44,0C-44,-18 -7,-66 0,-104Z"/><ellipse cx="-16" cy="-8" rx="9" ry="17" fill="#FFFFFF" opacity="0.55" transform="rotate(-14 -16 -8)"/>
+</g>
 </svg>
