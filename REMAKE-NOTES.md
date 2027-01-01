@@ -151,6 +151,27 @@ iOS 里点关机、系统自己结束，或设置里的「关闭所有实例」�
 
 ---
 
+## 12. 0.15.4.x——包管理器一开始就有我的源、设置里能翻客体系统文件、版本号带构建次数
+
+- **包管理器的默认源**：引导和 Irisin 装完只有 Procursus 自带的几个源，其余（OwnGoal、iauth、
+  ElleKit、Chariz、Havoc、repo.co.kr、jjolano、Twickd、Dynastic）过去得在 Irisin 里一个 URL
+  一个 URL 地敲。现在由宿主直接写进客体的 `etc/apt/sources.list.d/idroid-extra.list`
+  （`GuestSources`，全是 flat 且未签名，因此 `trusted=yes`）：装完立刻写一次，之后每次启动
+  （`--packages`）发现丢了就再写；设置 → 包管理 → 软件源 也能手动重写，并显示当前状态。
+  文件独立于引导自己的 `sources.list`，所以升级引导不会把它盖掉；和独立的
+  `com.robloxdew.idroid-sources` deb 写的是同一份内容。
+- **设置 → 系统文件**：`GuestTreePage` 直接读宿主这边那棵客体根（`files/root`），可以一级一级
+  往下翻，显示目录/文件数、每个文件的大小与修改时间，小文本文件点开能看开头几十行。只读：
+  这里不做任何写入，点错也不会弄坏一个装了几分钟的系统；客体内部绝对路径的符号链接会显示成
+  「文件」，而不是点进去打不开。
+- **版本号带构建次数**：`remake-version.txt` 只写这条线（`0.15.4`），工作流在后面接上构建次数
+  （`GITHUB_RUN_NUMBER`，只增不减），于是 `0.15.4.16`、`0.15.4.17`…… 都排在 `0.15.3` 之后，
+  更新检查按数字段比较照样认得出新的。Release 里同时放一份固定名字的
+  `iDroid-latest.apk`，网站和任何链接都能指 `/releases/latest/download/iDroid-latest.apk`，
+  不必每次改版本号。
+
+---
+
 ## 安装与签名
 
 - 与以往改版**同一把调试证书**：
