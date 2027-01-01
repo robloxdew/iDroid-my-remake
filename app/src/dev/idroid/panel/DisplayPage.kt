@@ -150,6 +150,11 @@ internal class DisplayPage(a: SettingsActivity) : SettingsPage(a) {
             R.string.phone_pixel_perfect, R.string.phone_pixel_perfect_detail, prefs, PhoneDisplay.PIXEL_PERFECT,
             "pixel perfect alignment 像素 精确 对齐",
         )
+        // 启动画面右上角的运行信息：默认关，开了才画。
+        switch(
+            R.string.phone_boot_hud, R.string.phone_boot_hud_detail, prefs, PhoneDisplay.BOOT_HUD,
+            "boot splash hud memory uptime signal runtime 启动 开机 内存 运行时间 信号 右上角",
+        )
         switch(
             R.string.settings_lock_screen, R.string.settings_lock_screen_detail, panel, LockScreen.LOCK_PREF,
             "lock screen cover sheet passcode wake sleep side button 锁屏 锁定 密码 唤醒 鎖定畫面 密碼",

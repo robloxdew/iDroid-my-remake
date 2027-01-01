@@ -222,6 +222,10 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             if (link != source) return;
             if (fresh || stats != boot) {
                 bootShown = false;
+                bootTimesRecorded = false;
+                bootExpect = null;
+                hudSignalAt = 0;
+                hudFramesAtSignal = -1;
                 if (vision != null) {
                     visionSceneStarted = false;
                     visionCold = fresh;
@@ -349,6 +353,17 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     private final BootAnimation animation = new BootAnimation();
     private boolean bootShown;  // guarded by lock; once per iOS boot, even across panel loss
     private long downSince = SystemClock.uptimeMillis();  // guarded by lock; when iOS was last seen missing
+
+    // 设置-显示：启动画面右上角的运行信息（默认关）。它只画在启动画面上：内存、这次启动已经
+    // 走了多久、距上一次画面信号多久。信号是客体的帧计数器，没变就是 iOS 那边还没有新画面。
+    private boolean bootHud;            // guarded by lock; read at most once a second while drawing
+    private long hudReadAt;             // guarded by lock; when the switch and the memory were read
+    private int hudMemoryMb = -1;       // guarded by lock; this process's PSS in megabytes
+    private long hudSignalAt;           // guarded by lock; when the frame counter last moved
+    private long hudFramesAtSignal;     // guarded by lock; the counter then
+    /** The clock this device's last starts make of the four steps; null until one is read. */
+    private BootTimes.Expect bootExpect;
+    private boolean bootTimesRecorded;  // guarded by lock; this start is already written down
     private long splashStart;          // guarded by lock; when the animation began, 0 while it is not shown
     private long splashFade;           // guarded by lock; when it began to fade into the picture, or 0
     private boolean orientationSynced; // guarded by lock; resynced orientation once Home Screen appeared
@@ -1844,6 +1859,11 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             // Replaying the intro here makes the shutdown look like another boot.
             if (!mac && !watch) bootShown = true;
             if (stats != null) stats.show(); else Kernel.shown();
+            // 这一次启动走完了：把它写成下一次的参考（BootTimes 只留最近几次的中位数）。
+            if (!bootTimesRecorded) {
+                bootTimesRecorded = true;
+                BootTimes.record(getContext(), bootTimesOf(now));
+            }
         }
         return shown(now);
     }
@@ -1899,7 +1919,8 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         if (told > 0) {
             android.content.Context context = getContext();
             BootProgress progress = BootProgress.of(connected, ready, bootShown, up(now),
-                    Math.max(0, now - downSince), connectedAt == 0 ? 0 : Math.max(0, now - connectedAt));
+                    Math.max(0, now - downSince), connectedAt == 0 ? 0 : Math.max(0, now - connectedAt),
+                    expect());
             String step = context.getString(R.string.boot_step_line,
                     progress.step, progress.steps, context.getString(progress.name), progress.percent);
 
@@ -1942,7 +1963,94 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
             detail.draw(c);
             c.restore();
         }
+        drawBootHud(c, now, scale, told);
         c.restoreToCount(saved);
+    }
+
+    /**
+     * The top right corner of the boot screen, when 显示 - 启动时显示运行信息 is on: memory this
+     * process holds, how long this start has been going, and how long ago iOS last gave the panel
+     * a picture. Nothing here is invented - a boot with no picture yet says so.
+     */
+    private void drawBootHud(Canvas c, long now, float scale, float alpha) {
+        if (!bootHudSetting() || alpha <= 0) return;
+        // The frame counter is the guest's signal: it moves when a new picture arrives, and a
+        // boot that has stalled stops moving it.
+        long frames = DisplayLink.frames() + linkFrames;
+        if (frames != hudFramesAtSignal) {
+            hudFramesAtSignal = frames;
+            hudSignalAt = now;
+        }
+        android.content.Context context = getContext();
+        float size = scale * 0.0265f;
+        float x = screen.right - screen.width() * 0.045f;
+        float y = screen.top + screen.height() * 0.052f;
+        textPaint.setTextAlign(Paint.Align.RIGHT);
+        textPaint.setTextSize(size);
+        textPaint.setAlpha((int) (150 * alpha));
+        float line = size * 1.55f;
+        c.drawText(context.getString(R.string.boot_hud_memory, hudMemoryMb < 0 ? 0 : hudMemoryMb),
+                x, y, textPaint);
+        textPaint.setAlpha((int) (170 * alpha));
+        c.drawText(context.getString(R.string.boot_hud_uptime, clock(now - downSince)), x, y + line, textPaint);
+        textPaint.setAlpha((int) (150 * alpha));
+        c.drawText(hudSignalAt == 0
+                        ? context.getString(R.string.boot_hud_signal_none)
+                        : context.getString(R.string.boot_hud_signal, ago(now - hudSignalAt)),
+                x, y + line * 2, textPaint);
+        textPaint.setTextAlign(Paint.Align.CENTER);
+    }
+
+    /** mm:ss of a span, for the boot screen's corner. */
+    private static String clock(long ms) {
+        long s = Math.max(0, ms) / 1000;
+        return String.format(java.util.Locale.ROOT, "%d:%02d", s / 60, s % 60);
+    }
+
+    /** How long ago, in the shortest form that still says it: 320 ms, 4.1 s, 1:20. */
+    private static String ago(long ms) {
+        if (ms < 1000) return Math.round(ms) + " ms";
+        if (ms < 60_000) return String.format(java.util.Locale.ROOT, "%.1f s", ms / 1000f);
+        return clock(ms);
+    }
+
+    /** The switch, read at most once a second along with the memory it needs. Holds lock. */
+    private boolean bootHudSetting() {
+        long now = SystemClock.uptimeMillis();
+        if (now - hudReadAt >= 950) {
+            hudReadAt = now;
+            android.content.Context context = getContext();
+            bootHud = context.getSharedPreferences(PhoneDisplay.PREFS, android.content.Context.MODE_PRIVATE)
+                    .getBoolean(PhoneDisplay.BOOT_HUD, false);
+            if (bootHud) {
+                android.os.Debug.MemoryInfo info = new android.os.Debug.MemoryInfo();
+                android.os.Debug.getMemoryInfo(info);
+                hudMemoryMb = Math.max(0, info.getTotalPss() / 1024);
+            }
+        }
+        return bootHud;
+    }
+
+    /** This device's own clock for the four steps, read once per start. Holds lock. */
+    private BootTimes.Expect expect() {
+        if (bootExpect == null) bootExpect = BootTimes.expect(getContext());
+        return bootExpect;
+    }
+
+    /**
+     * What this start took, from whichever clock is the finer one here: the worker's [BootStats]
+     * (elapsedRealtime, the same base for all its stamps) or, if it never got that far, the panel's
+     * own (uptimeMillis). A step that was never seen is left out, and such a start is not written.
+     */
+    private BootTimes.Record bootTimesOf(long now) {
+        // Only the worker's own clocks can say when each step was, and all of its stamps share one
+        // base; the panel's are a second base and would mix badly with them.
+        BootStats boot = stats;
+        if (boot == null || boot.launched < 0 || boot.connected < 0 || boot.ready < 0) return null;
+        long up = android.os.SystemClock.elapsedRealtime();
+        if (up < boot.ready) up = boot.ready;
+        return new BootTimes.Record(boot.launched - boot.start, boot.connected - boot.launched,
+                boot.ready - boot.connected, up - boot.ready, up - boot.start);
     }
 
     // ---- the link (its reader thread) ----

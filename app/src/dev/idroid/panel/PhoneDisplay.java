@@ -5,6 +5,8 @@ package dev.idroid.panel;
 final class PhoneDisplay {
     static final String PREFS = "phone-display", WIDTH = "points", SCALE = "scale";
     static final String PIXEL_PERFECT = "pixel-perfect", IMMERSIVE = "immersive";
+    /** 显示：启动画面右上角的运行信息（内存 / 已运行 / 距上一次画面），默认关。 */
+    static final String BOOT_HUD = "boot-hud";
     static final float TALL_MAX = 5f / 2;
     static final int AUTO = -1, IPHONE_14 = -2;
     static final int DEFAULT_WIDTH = AUTO, DEFAULT_SCALE = AUTO;
