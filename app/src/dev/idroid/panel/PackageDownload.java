@@ -2,6 +2,8 @@
 
 package dev.idroid.panel;
 
+import android.content.Context;
+
 import java.io.File;
 import java.io.FilterInputStream;
 import java.io.IOException;
@@ -168,6 +170,25 @@ final class PackageDownload {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
+    }
+
+    /**
+     * The same, where GitHub is reached through the mirror the settings name
+     * (GithubMirror): the mirror's address first, GitHub's own where it does not answer.
+     */
+    static Fetcher https(Context c, String userAgent) {
+        Fetcher direct = https(userAgent);
+        return url -> {
+            IOException last = null;
+            for (String candidate : GithubMirror.candidates(c, url)) {
+                try {
+                    return direct.open(candidate);
+                } catch (IOException e) {
+                    last = e;
+                }
+            }
+            throw last != null ? last : new IOException("no address to open for " + url);
+        };
     }
 
     static Fetcher https(String userAgent) {

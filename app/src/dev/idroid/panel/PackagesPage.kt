@@ -7,6 +7,9 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
+import dev.idroid.panel.ui.ChoiceItem
+import dev.idroid.panel.ui.Item
+import dev.idroid.panel.ui.Option
 import dev.idroid.panel.ui.RowItem
 import dev.idroid.panel.ui.Section
 import dev.idroid.panel.ui.SwitchItem
@@ -124,7 +127,29 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
                 SwitchItem(text(R.string.settings_bootstrap_also_owngoal), ownGoal) { ownGoal = it; a.changed() },
                 install,
             )),
+            Section(listOf(mirror()), footer = text(R.string.settings_github_mirror_note)),
         )
+    }
+
+    /**
+     * The GitHub mirror downloads go through where GitHub is slow (GithubMirror): the APK the
+     * update check offers and the files the package environment fetches on the host. What a
+     * mirror answers is still checked against the size and SHA-256 fwprep names, and GitHub
+     * itself is tried where the mirror does not answer.
+     */
+    private fun mirror(): Item = ChoiceItem(
+        text(R.string.settings_github_mirror),
+        GithubMirror.get(panel).ifEmpty { text(R.string.settings_github_mirror_direct) },
+        {
+            GithubMirror.PRESETS.map {
+                Option(if (it.isEmpty()) text(R.string.settings_github_mirror_direct) else it.removePrefix("https://"))
+            }
+        },
+        GithubMirror.PRESETS.indexOf(GithubMirror.get(panel)).coerceAtLeast(0),
+        keywords = "mirror proxy github 镜像 加速 代理 直连",
+    ) {
+        GithubMirror.set(panel, GithubMirror.PRESETS[it])
+        a.changed()
     }
 
     private fun allowTweaks(key: String) {

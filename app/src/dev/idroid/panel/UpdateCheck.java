@@ -437,7 +437,8 @@ final class UpdateCheck {
 
     static void open(Context c, String url) {
         try {
-            c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            // GitHub's own address, or the mirror the settings name (GithubMirror).
+            c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(GithubMirror.url(c, url))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (RuntimeException e) {
             android.widget.Toast.makeText(c, url, android.widget.Toast.LENGTH_LONG).show();
         }
