@@ -91,7 +91,10 @@ jobs:
             https://api.github.com/repos/tiann/iDroid/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)
           test -n "$TAG" || { echo "::error::upstream has no release to take the guest parts from"; exit 1; }
           URL="https://github.com/tiann/iDroid/releases/download/$TAG/iDroid-$TAG.apk"
-          VERSION="${TAG#v}-remake.${{ github.run_number }}"
+          # The name this fork gives its builds: remake-version.txt when it is there, so that a
+          # release can be numbered on its own; the upstream tag and run number otherwise.
+          VERSION="$(head -1 remake-version.txt 2>/dev/null | tr -d '\r\n ' || true)"
+          [ -n "$VERSION" ] || VERSION="${TAG#v}-remake.${{ github.run_number }}"
           CODE="$(git rev-list --count HEAD)"; [ "$CODE" -lt 1900 ] && CODE=1900
           echo "UPSTREAM=$TAG" >> "$GITHUB_ENV"
           echo "UPSTREAM_APK=$URL" >> "$GITHUB_ENV"
@@ -186,13 +189,11 @@ jobs:
           TAG: v${{ env.VERSION_NAME }}
         run: |
           {
-            echo "iDroid 个人修改版 $VERSION_NAME（基于上游 $UPSTREAM）。"
+            echo "iDroid 个人修改版 **$VERSION_NAME**（基于上游 \`$UPSTREAM\`，versionCode $VERSION_CODE）。"
             echo ""
-            echo "- 内核检查已跳过，4.14 内核的安卓端可直接引导"
-            echo "- 设置 → 设备 → 软件包环境 里有 GitHub 镜像站选项（gh.monlor.com / gh-proxy.com）"
-            echo "- 宿主侧由本仓库构建，客体侧（daemon、hooks、摄像头、音频、GPU 驱动）取上游 $UPSTREAM 的发布版"
-            echo "- 签名：与以往改版同一把调试证书（CN=Android Debug, 1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53），可直接覆盖安装"
-            echo "- 版本 $VERSION_NAME（versionCode $VERSION_CODE）"
+            echo "APK：\`iDroid-$VERSION_NAME.apk\`，sha256 见同目录的 \`.sha256\` 文件。"
+            echo ""
+            cat REMAKE-NOTES.md
           } > build/notes.txt
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" out/*.apk out/*.sha256 --clobber
