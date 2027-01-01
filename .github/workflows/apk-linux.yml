@@ -95,12 +95,56 @@ jobs:
           echo "NAME=$NAME" >> "$GITHUB_ENV"
           echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_ENV"
 
+      # Only a Mac builds the guest side (waves of proof: apk.yml's ios job). Where it is missing,
+      # take it from the upstream project's own release APK, which was built with it, so the app
+      # has its daemon, hooks, camera, audio, installer, AirPlay encoder and GPU pieces. What is
+      # here is not this commit's guest build: a change to guest/ is not in it.
+      - name: Guest parts from the upstream release
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
+            https://api.github.com/repos/tiann/iDroid/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)
+          test -n "$TAG" || { echo "::warning::no upstream release named; keeping the host-only APK"; exit 0; }
+          URL="https://github.com/tiann/iDroid/releases/download/$TAG/iDroid-$TAG.apk"
+          echo "taking the guest parts of $TAG ($URL)"
+          curl -fsSL -o build/upstream.apk "$URL"
+          python3 - "$TAG" <<'PY'
+          import sys, zipfile
+          tag = sys.argv[1]
+          src, dst = 'build/upstream.apk', 'build/apk/idroid.apk'
+          prefixes = ('assets/daemons/', 'assets/daemons-tv/', 'assets/daemons-mac/', 'assets/hooks-ios/',
+                      'assets/hooks-tvos/', 'assets/audio/', 'assets/audio-mac/', 'assets/gamepad/',
+                      'assets/camera/', 'assets/airplay/', 'assets/native-clock-phone/',
+                      'assets/native-clock-watch/', 'assets/gpu/', 'assets/gpu-mac/', 'assets/gpu-watch/',
+                      'assets/gpu-vision/')
+          libs = ('lib/arm64-v8a/libreims_vgpu.so', 'lib/arm64-v8a/libreims_vgpu_compile.so',
+                  'lib/arm64-v8a/libgpuhost.so', 'lib/arm64-v8a/libidroid_vulkan.so',
+                  'lib/arm64-v8a/libvulkan_freedreno.so', 'lib/arm64-v8a/libvulkan_panfrost.so')
+          with zipfile.ZipFile(dst) as d:
+              have = set(d.namelist())
+          added = []
+          with zipfile.ZipFile(src) as s, zipfile.ZipFile(dst, 'a') as d:
+              for name in s.namelist():
+                  if name in have or not (name.startswith(prefixes) or name in libs):
+                      continue
+                  d.writestr(name, s.read(name))
+                  added.append(name)
+          print(f'{len(added)} guest files from {tag}')
+          print('\n'.join(added))
+          PY
+          echo "UPSTREAM=$TAG" >> "$GITHUB_ENV"
+
       # Without the repository secret the build signs with a key made for the run, which no
       # installed APK accepts. This re-signs with the debug key this fork's own APKs carry
       # (CN=Android Debug, 1E:08:...), so a build installs over them.
       - name: Sign with the fork's debug key
         if: steps.key.outputs.signed != 'true'
         run: |
+          # Gradle's keystore is named as the tool's own debug key but holds another alias, so it
+          # is moved out of its way: the tool then signs with the debug key it carries.
+          mv build/debug.keystore build/keystore-gradle.p12
           curl -fsSL -o build/uber-apk-signer.jar \
             https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar
           java -jar build/uber-apk-signer.jar --allowResign --overwrite -a build/apk/idroid.apk
