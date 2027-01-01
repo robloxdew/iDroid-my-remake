@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iDroid 个人修改版 · 0.15.3-remake</title>
+<meta name="description" content="iDroid 个人修改版：在上游 tiann/iDroid 上重做主页、开场动画、启动步骤和悬浮球，补全客体部件库，用 PanVK 把 iOS 画面画到 Android 手机上。">
+<link rel="icon" href="idroid-icon.png">
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+  /* ===== 设计变量 ===== */
+  :root{
+    --blue-1:#5AB0FF; --blue-2:#1E6BFF; --blue-3:#0B3FC4;
+    --ink:#0B1B33; --ink-2:#3A4E6D; --ink-3:#6B8099;
+    --line:rgba(11,27,51,.10); --line-2:rgba(11,27,51,.06);
+    --bg:#F5F8FD; --card:#FFFFFF;
+    --ok:#0F9B6C; --warn:#B4690E;
+    --r-lg:26px; --r-md:18px; --r-sm:12px;
+    --shadow:0 18px 44px -22px rgba(11,63,196,.38);
+    --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased; line-height:1.7;
+  }
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{width:min(1120px,calc(100% - 40px));margin-inline:auto}
+
+  /* ===== 顶部导航 ===== */
+  .nav{
+    position:sticky; top:0; z-index:50;
+    backdrop-filter:saturate(180%) blur(18px);
+    background:rgba(245,248,253,.82);
+    border-bottom:1px solid var(--line-2);
+  }
+  .nav-in{display:flex;align-items:center;gap:14px;height:64px}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.01em}
+  .brand img{width:30px;height:30px;border-radius:9px;box-shadow:0 5px 14px -6px rgba(11,63,196,.6)}
+  .brand span small{display:block;font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:.08em;line-height:1.2}
+  .nav-links{display:flex;gap:4px;margin-left:auto}
+  .nav-links a{
+    font-size:14px;color:var(--ink-2);padding:8px 12px;border-radius:10px;transition:.18s;
+  }
+  .nav-links a:hover{background:rgba(30,107,255,.08);color:var(--blue-2)}
+  .nav-cta{
+    margin-left:8px;font-size:14px;font-weight:600;color:#fff;
+    background:linear-gradient(180deg,var(--blue-2),var(--blue-3));
+    padding:9px 16px;border-radius:12px;box-shadow:0 10px 22px -12px rgba(11,63,196,.9);
+  }
+  .nav-cta:hover{transform:translateY(-1px)}
+  @media (max-width:860px){ .nav-links{display:none} }
+
+  /* ===== Hero ===== */
+  .hero{padding:64px 0 12px;position:relative;overflow:hidden}
+  .hero::before{
+    content:"";position:absolute;inset:-180px -10% auto -10%;height:520px;
+    background:radial-gradient(60% 60% at 30% 30%,rgba(90,176,255,.42),transparent 70%),
+               radial-gradient(50% 50% at 80% 20%,rgba(30,107,255,.30),transparent 70%);
+    filter:blur(10px); pointer-events:none;
+  }
+  .hero-grid{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:52px;align-items:center}
+  @media (max-width:900px){ .hero-grid{grid-template-columns:1fr;gap:30px} }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;
+    color:var(--blue-3);background:rgba(30,107,255,.10);
+    border:1px solid rgba(30,107,255,.18);padding:6px 12px;border-radius:999px;letter-spacing:.02em;
+  }
+  .badge i{width:6px;height:6px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(15,155,108,.16)}
+  h1{
+    font-size:clamp(34px,5vw,56px);line-height:1.1;font-weight:900;letter-spacing:-.02em;
+    margin:18px 0 14px;
+  }
+  h1 em{
+    font-style:normal;
+    background:linear-gradient(100deg,var(--blue-2),#7A5CFF 55%,var(--blue-3));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .lede{font-size:16.5px;color:var(--ink-2);max-width:46ch;margin:0 0 26px}
+  .btns{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:15px;
+    padding:13px 22px;border-radius:14px;transition:.2s;border:1px solid transparent;
+  }
+  .btn-primary{
+    color:#fff;background:linear-gradient(180deg,#2E7BFF,var(--blue-3));
+    box-shadow:0 16px 30px -16px rgba(11,63,196,.95);
+  }
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 22px 38px -18px rgba(11,63,196,1)}
+  .btn-ghost{background:#fff;border-color:var(--line);color:var(--ink)}
+  .btn-ghost:hover{border-color:rgba(30,107,255,.5);color:var(--blue-2)}
+  .hero-note{margin-top:16px;font-size:13px;color:var(--ink-3)}
+  .hero-note code{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
+  .hero-art{position:relative;display:flex;justify-content:center}
+  .hero-art img{
+    width:min(360px,80%);border-radius:38px;
+    box-shadow:0 40px 70px -30px rgba(11,63,196,.65), 0 0 0 1px rgba(255,255,255,.5) inset;
+    animation:float 7s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(-6px)}50%{transform:translateY(10px)}}
+  .chips{position:absolute;display:flex;flex-direction:column;gap:8px;right:-6px;bottom:6px}
+  .chip{
+    background:#fff;border:1px solid var(--line-2);border-radius:12px;padding:7px 12px;
+    font-size:12.5px;color:var(--ink-2);box-shadow:0 10px 24px -18px rgba(11,63,196,.7);
+    font-family:var(--mono);
+  }
+  @media (max-width:900px){ .chips{display:none} }
+
+  /* ===== 数据条 ===== */
+  .stats{margin:52px 0 10px;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  @media (max-width:760px){ .stats{grid-template-columns:repeat(2,1fr)} }
+  .stat{background:#fff;border:1px solid var(--line-2);border-radius:var(--r-md);padding:18px 20px}
+  .stat b{display:block;font-size:22px;font-weight:800;letter-spacing:-.01em}
+  .stat span{font-size:12.5px;color:var(--ink-3)}
+
+  /* ===== 通用区块 ===== */
+  section{padding:76px 0}
+  .sec-head{max-width:62ch;margin-bottom:34px}
+  .eyebrow{
+    font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--blue-2);
+  }
+  h2{font-size:clamp(24px,3.2vw,34px);line-height:1.25;font-weight:800;letter-spacing:-.015em;margin:10px 0 12px}
+  .sec-head p{color:var(--ink-2);margin:0;font-size:15.5px}
+
+  /* ===== 功能卡 ===== */
+  .feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:960px){ .feats{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:620px){ .feats{grid-template-columns:1fr} }
+  .feat{
+    background:var(--card);border:1px solid var(--line-2);border-radius:var(--r-lg);
+    padding:22px 22px 20px;transition:.22s;position:relative;overflow:hidden;
+  }
+  .feat:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:rgba(30,107,255,.24)}
+  .feat .ico{
+    width:38px;height:38px;border-radius:12px;display:grid;place-items:center;margin-bottom:14px;
+    background:linear-gradient(160deg,rgba(90,176,255,.22),rgba(30,107,255,.14));
+    color:var(--blue-3);font-weight:800;font-family:var(--mono);font-size:13px;
+  }
+  .feat h3{margin:0 0 8px;font-size:16.5px;font-weight:700;letter-spacing:-.01em}
+  .feat p{margin:0;font-size:14px;color:var(--ink-2)}
+  .feat .tag{
+    display:inline-block;margin-top:12px;font-family:var(--mono);font-size:11px;
+    color:var(--ink-3);background:rgba(11,27,51,.04);border-radius:6px;padding:3px 7px;
+  }
+
+  /* ===== GPU 对比表 ===== */
+  .panel{background:#fff;border:1px solid var(--line-2);border-radius:var(--r-lg);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:14px 18px;border-bottom:1px solid var(--line-2);vertical-align:top}
+  th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);background:rgba(11,27,51,.025);font-weight:600}
+  tr:last-child td{border-bottom:none}
+  td code{font-family:var(--mono);font-size:12.5px;background:rgba(11,27,51,.045);padding:2px 6px;border-radius:5px}
+  .pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px}
+  .pill.no{color:#B02A2A;background:rgba(176,42,42,.09)}
+  .pill.yes{color:var(--ok);background:rgba(15,155,108,.10)}
+  .table-scroll{overflow-x:auto}
+
+  /* ===== 安装步骤 ===== */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;counter-reset:s}
+  @media (max-width:900px){ .steps{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:560px){ .steps{grid-template-columns:1fr} }
+  .step{
+    counter-increment:s;background:#fff;border:1px solid var(--line-2);
+    border-radius:var(--r-md);padding:20px;
+  }
+  .step::before{
+    content:counter(s,decimal-leading-zero);
+    font-family:var(--mono);font-size:12px;color:var(--blue-2);font-weight:700;letter-spacing:.1em;
+  }
+  .step h4{margin:6px 0 6px;font-size:15px}
+  .step p{margin:0;font-size:13.5px;color:var(--ink-2)}
+
+  /* ===== 校验表 ===== */
+  .kv{display:grid;grid-template-columns:180px 1fr;gap:0}
+  @media (max-width:680px){ .kv{grid-template-columns:1fr} }
+  .kv div{padding:13px 18px;border-bottom:1px solid var(--line-2);font-size:14px}
+  .kv div:nth-child(odd){color:var(--ink-3);font-size:13px;background:rgba(11,27,51,.02)}
+  .kv .val{font-family:var(--mono);font-size:12.5px;word-break:break-all;color:var(--ink)}
+  .copy{
+    margin-left:8px;font-size:11px;font-family:inherit;cursor:pointer;
+    border:1px solid var(--line);background:#fff;border-radius:7px;padding:2px 8px;color:var(--ink-2);
+    transition:.15s;
+  }
+  .copy:hover{border-color:var(--blue-2);color:var(--blue-2)}
+  .copy.done{border-color:var(--ok);color:var(--ok)}
+
+  /* ===== 时间线 ===== */
+  .tl{position:relative;margin:0;padding:0;list-style:none}
+  .tl::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--blue-1),rgba(30,107,255,.15))}
+  .tl li{position:relative;padding:0 0 22px 34px}
+  .tl li::before{
+    content:"";position:absolute;left:4px;top:7px;width:12px;height:12px;border-radius:50%;
+    background:#fff;border:2.5px solid var(--blue-2);
+  }
+  .tl li.now::before{background:var(--blue-2);box-shadow:0 0 0 5px rgba(30,107,255,.16)}
+  .tl h4{margin:0 0 4px;font-size:15.5px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .tl h4 span{font-family:var(--mono);font-size:11.5px;color:var(--ink-3);font-weight:500}
+  .tl p{margin:0;font-size:13.8px;color:var(--ink-2)}
+
+  /* ===== FAQ ===== */
+  .faq{display:grid;gap:10px}
+  details{
+    background:#fff;border:1px solid var(--line-2);border-radius:var(--r-md);padding:0 18px;
+  }
+  details[open]{border-color:rgba(30,107,255,.28);box-shadow:0 14px 34px -26px rgba(11,63,196,.7)}
+  summary{
+    cursor:pointer;list-style:none;padding:16px 0;font-weight:600;font-size:14.6px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-family:var(--mono);color:var(--blue-2);font-size:18px;line-height:1}
+  details[open] summary::after{content:"−"}
+  details p{margin:0 0 16px;font-size:14px;color:var(--ink-2)}
+
+  /* ===== 页脚 ===== */
+  footer{border-top:1px solid var(--line-2);padding:38px 0 46px;color:var(--ink-3);font-size:13px}
+  .foot{display:flex;flex-wrap:wrap;gap:18px;justify-content:space-between;align-items:flex-start}
+  .foot a{color:var(--ink-2)}
+  .foot a:hover{color:var(--blue-2)}
+  .foot-links{display:flex;flex-wrap:wrap;gap:16px}
+
+  /* ===== 出现动画（首屏一次，其余内容直接可见） ===== */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .hero-grid > div:first-child{animation:fadeUp .7s ease both}
+  .hero-art{animation:fadeUp .9s .1s ease both}
+  .stats{animation:fadeUp .9s .22s ease both}
+  @media (prefers-reduced-motion:reduce){
+    .hero-grid > div:first-child,.hero-art,.stats{animation:none}
+    .hero-art img{animation:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 导航 ===== -->
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top">
+      <img src="idroid-icon.png" alt="iDroid 个人修改版图标">
+      <span>iDroid 个人修改版<small>FORK OF tiann/iDroid</small></span>
+    </a>
+    <nav class="nav-links">
+      <a href="#features">改了什么</a>
+      <a href="#gpu">GPU</a>
+      <a href="#install">安装</a>
+      <a href="#verify">签名</a>
+      <a href="#history">版本</a>
+      <a href="#faq">问答</a>
+    </nav>
+    <a class="nav-cta" href="#install">下载 0.15.3-remake</a>
+  </div>
+</header>
+
+<!-- ===== Hero ===== -->
+<main id="top">
+<div class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="badge"><i></i>v0.15.3-remake · 已发布 · versionCode 2427</span>
+      <h1>把 iOS 装进<br><em>你的 Android 手机</em></h1>
+      <p class="lede">
+        在上游 <strong>tiann/iDroid</strong> 上做的个人分支：重新画了主页与开场动画、启动时告诉你走到哪一步、
+        关掉系统就回到主页、悬浮球里一键把文字粘进 iOS，并把客体部件库按上游原样补齐——
+        于是 Mali 这类只有实验性 Vulkan 的设备也能把 iOS 的画面画出来。
+      </p>
+      <div class="btns">
+        <a class="btn btn-primary" href="https://github.com/robloxdew/iDroid-my-remake/releases/download/v0.15.3-remake/iDroid-0.15.3-remake.apk">
+          下载 APK · 44.7 MB
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/robloxdew/iDroid-my-remake" target="_blank" rel="noopener">查看源码</a>
+      </div>
+      <p class="hero-note">
+        与官方包<strong>同一把调试证书</strong> <code>1E:08:…:59:53</code>，可直接覆盖安装，<br>
+        versionCode 高于早期手工包（1884），不用卸载重装。
+      </p>
+    </div>
+    <div class="hero-art">
+      <img src="idroid-icon.png" alt="蓝渐变方块里的白色苹果标志">
+      <div class="chips">
+        <span class="chip">PanVK · 实验性 GPU</span>
+        <span class="chip">213 条目 · hooks 齐全</span>
+        <span class="chip">GPL-3.0-or-later</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="stats">
+      <div class="stat"><b>0.15.3-remake</b><span>当前版本（唯一发行版）</span></div>
+      <div class="stat"><b>44.7 MB</b><span>44,692,246 字节</span></div>
+      <div class="stat"><b>213</b><span>APK 条目（官方 208）</span></div>
+      <div class="stat"><b>基于 v0.15.1</b><span>上游 tiann/iDroid</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 改了什么 ===== -->
+<section id="features">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">What changed</div>
+      <h2>从主页到开机动画，都是重画的</h2>
+      <p>每一项都写在仓库的 <code>REMAKE-NOTES.md</code> 里；下面按用户能感觉到的顺序排。</p>
+    </div>
+    <div class="feats">
+      <article class="feat">
+        <div class="ico">01</div>
+        <h3>主页与双滑块</h3>
+        <p>打开应用先落在主页：当前系统标「运行中」，点已装的直接进，换系统先切内核、未装则进准备页。底部两枚药丸在「主页 / 设置」之间滑。</p>
+        <span class="tag">HomeActivity · 七种设备</span>
+      </article>
+      <article class="feat">
+        <div class="ico">02</div>
+        <h3>开场动画：苹果被水滴包住</h3>
+        <p>苹果标志先独自出现，一滴水砸在它身上，然后由蓝色渐变方块把它裹进去。主页顶部那块小图标就是这个故事的最后一帧，开机动画则循环播放。</p>
+        <span class="tag">BootAnimation · SplashView</span>
+      </article>
+      <article class="feat">
+        <div class="ico">03</div>
+        <h3>启动步骤与百分比</h3>
+        <p>SVG 动画下面多一行：第几步、在做什么、走到百分之几——唤醒内核、连接显示、启动 SpringBoard、绘制主屏幕，四段各有区间。</p>
+        <span class="tag">BootProgress · 1–100%</span>
+      </article>
+      <article class="feat">
+        <div class="ico">04</div>
+        <h3>关机后回主页</h3>
+        <p>在 iOS 里关机、系统自己结束，或设置里「关闭所有实例」，不再把整个任务清掉退回桌面，而是先以独立任务栈拉起主页，再清掉系统任务。</p>
+        <span class="tag">toHome · finishAndRemoveTask</span>
+      </article>
+      <article class="feat">
+        <div class="ico">05</div>
+        <h3>准备页右上角的齿轮</h3>
+        <p>不用先跑起来才能进设置：固件下载校验页右上角直接给一个设置按钮，检测到卡住时少绕一圈。</p>
+        <span class="tag">Guide · GlassButton</span>
+      </article>
+      <article class="feat">
+        <div class="ico">06</div>
+        <h3>悬浮球：把文字粘贴到 iOS</h3>
+        <p>悬浮球多一枚按钮，点一下就把 Android 剪贴板里的文字送进 iOS 的输入框，不用再进设置里翻开关。</p>
+        <span class="tag">GuestClipboard.sendToGuest</span>
+      </article>
+      <article class="feat">
+        <div class="ico">07</div>
+        <h3>客体部件按上游原样补齐</h3>
+        <p>合并规则改成「官方有、本构建没造的一律补上」：整套 IPA 安装器与 4 个 libadrenotools hooks 都在包里，缺 hooks 时那句 <code>no driver … libvulkan_panfrost.so</code> 不会再出现。</p>
+        <span class="tag">ZIP_DEFLATED · 213 条目</span>
+      </article>
+      <article class="feat">
+        <div class="ico">08</div>
+        <h3>包更新检测指向本仓库</h3>
+        <p>「检查更新」查的是 <code>robloxdew/iDroid-my-remake</code> 的 latest release，资产名按去掉 <code>v</code> 的版本拼，才对得上本仓库产出的 APK。</p>
+        <span class="tag">UpdateSite.REPO</span>
+      </article>
+      <article class="feat">
+        <div class="ico">09</div>
+        <h3>图标画正了</h3>
+        <p>早先那块苹果是手拼路径，叶子歪、果身不对称；现在直接用 Apple 标志的原始轮廓，一条路径里带叶子，与方块同心。</p>
+        <span class="tag">0.215 × 0.76 · 逐帧校验</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== GPU ===== -->
+<section id="gpu">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Graphics</div>
+      <h2>为什么官方版「图形」一栏能亮绿灯</h2>
+      <p>
+        和 GPU 相关的库一个字节都没差：<code>libreims_vgpu.so</code>、<code>libgpuhost.so</code>、<code>libidroid_vulkan.so</code>、
+        <code>libvulkan_freedreno.so</code>、<code>libvulkan_panfrost.so</code> 的 SHA-256 与官方一致。真正差的只是那 18 个条目——
+        整套 IPA 安装器和 4 个 hooks。补上以后，官方跑得起来的路，这里也跑得起来。
+      </p>
+    </div>
+    <div class="panel table-scroll">
+      <table>
+        <thead>
+          <tr><th>路径</th><th>需要什么</th><th>Mali-G57 MC2 结果</th><th>说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>system 驱动</td>
+            <td>Vulkan 1.1 + <code>shaderInt64</code> 等特性</td>
+            <td><span class="pill no">过不了 floor</span></td>
+            <td>设备报 Vulkan 1.1.177，缺 <code>shaderInt64</code>、<code>shaderDemoteToHelperInvocation</code>、<code>pipelineCreationCacheControl</code>。</td>
+          </tr>
+          <tr>
+            <td>metal2vulkan 1.3 adapter</td>
+            <td>同上，且要求 1.3</td>
+            <td><span class="pill no">refused</span></td>
+            <td><code>metal2vulkan-runtime</code> 直接拒绝加载，日志里能看到缺项清单。</td>
+          </tr>
+          <tr>
+            <td>Turnip</td>
+            <td>Adreno / KGSL</td>
+            <td><span class="pill no">不适用</span></td>
+            <td>只服务高通，Mali 用不了。</td>
+          </tr>
+          <tr>
+            <td>PanVK（实验性）</td>
+            <td>APK 内 4 个 libadrenotools hooks + <code>libvulkan_panfrost.so</code></td>
+            <td><span class="pill yes">绿灯</span></td>
+            <td>准备页会显示「实验性 GPU 支持（PanVK）：GPU 可以为 iOS 绘制」。缺 hooks 时报 <code>libidroid_vulkan: no driver … libvulkan_panfrost.so</code>。</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="hero-note" style="margin-top:16px">
+      结论：Mali 上唯一可行的是 PanVK，而它的前提就是包里那几个 hooks——这正是「客体部件全量补齐」这条规则存在的原因。
+      仍属实验性：能画，帧率看设备与 iOS 版本。
+    </p>
+  </div>
+</section>
+
+<!-- ===== 安装 ===== -->
+<section id="install">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Install</div>
+      <h2>四步装好，覆盖旧包不用卸载</h2>
+      <p>APK 里不含任何苹果软件；iOS 固件由你的设备自己从苹果服务器下载。</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <h4>下载 APK</h4>
+        <p>从本页按钮或仓库 Releases 取 <code>iDroid-0.15.3-remake.apk</code>。</p>
+      </div>
+      <div class="step">
+        <h4>允许安装</h4>
+        <p>首次装第三方包需要给浏览器或文件管理器「安装未知应用」权限。</p>
+      </div>
+      <div class="step">
+        <h4>直接覆盖</h4>
+        <p>同一把调试证书、versionCode 2427，装过更早的改版包可直接覆盖。</p>
+      </div>
+      <div class="step">
+        <h4>首启检测</h4>
+        <p>准备页看「检查这台设备」，图形一栏是 PanVK 绿灯即可继续；选系统后等步骤条走完。</p>
+      </div>
+    </div>
+    <div class="btns" style="margin-top:26px">
+      <a class="btn btn-primary" href="https://github.com/robloxdew/iDroid-my-remake/releases/download/v0.15.3-remake/iDroid-0.15.3-remake.apk">下载 APK</a>
+      <a class="btn btn-ghost" href="https://github.com/robloxdew/iDroid-my-remake/releases" target="_blank" rel="noopener">全部发行版</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 签名与校验 ===== -->
+<section id="verify">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Signature &amp; checksum</div>
+      <h2>对得上这几行，说明包没被动过</h2>
+    </div>
+    <div class="panel">
+      <div class="kv">
+        <div>版本</div>
+        <div class="val">0.15.3-remake</div>
+        <div>versionCode</div>
+        <div class="val">2427</div>
+        <div>包大小</div>
+        <div class="val">44,692,246 字节（44.7 MB）</div>
+        <div>证书 SHA-256</div>
+        <div class="val">1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53<button class="copy" data-copy="1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53">复制</button></div>
+        <div>签名主体</div>
+        <div class="val">CN=Android Debug, OU=Android, O=US</div>
+        <div>sha256</div>
+        <div class="val">bdb341e2e4c793a67009e7aa9e75b19f8917ca84281826610da153d58be4c1b5<button class="copy" data-copy="bdb341e2e4c793a67009e7aa9e75b19f8917ca84281826610da153d58be4c1b5">复制</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 版本历史 ===== -->
+<section id="history">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Changelog</div>
+      <h2>从建仓到现在</h2>
+      <p>早期按次编号（remake.1 → remake.10），之后统一收敛成 <code>0.15.2-remake</code> 与 <code>0.15.3-remake</code> 两个版本号。</p>
+    </div>
+    <ul class="tl">
+      <li class="now">
+        <h4>0.15.3-remake <span>本轮</span></h4>
+        <p>图标换成 Apple 原始轮廓（叶子不再歪、咬口居中），静帧方块铺满视图；版本更新检测改查本仓库，资产名按版本拼，链接实测可下。</p>
+      </li>
+      <li>
+        <h4>0.15.2-remake</h4>
+        <p>用户要求「删掉旧 release、只发一个版本」：新增 <code>remake-version.txt</code> 统一版本来源，Release 正文取自 <code>REMAKE-NOTES.md</code>，并把旧 Release 与标签全部清掉。</p>
+      </li>
+      <li>
+        <h4>remake.9–10 <span>关机回主页 · 开场动画</span></h4>
+        <p>启动步骤与百分比上线；关机或关闭所有实例后回主页；苹果—水滴—方块的开场动画，主页顶部留静帧，开机动画循环。</p>
+      </li>
+      <li>
+        <h4>remake.8 <span>主页</span></h4>
+        <p>新增 <code>HomeActivity</code> 作为入口，两枚药丸在主页与设置间滑动；设置页重画成九张分类卡片，点进去仍是原页面。</p>
+      </li>
+      <li>
+        <h4>remake.7 <span>悬浮球</span></h4>
+        <p>悬浮球加「把文字粘贴到 iOS」，走焦点与剪贴板通道直接写进客体输入框。</p>
+      </li>
+      <li>
+        <h4>remake.6 <span>准备页齿轮 · 新图标</span></h4>
+        <p><code>Guide()</code> 加可选设置回调，右上角出现齿轮；<code>gen_logo.py</code> 重画渐变图标并配逐字节校验。</p>
+      </li>
+      <li>
+        <h4>remake.5 <span>镜像站</span></h4>
+        <p>构建与下载走多镜像站择优，不再依赖单一加速域名。</p>
+      </li>
+      <li>
+        <h4>remake.2–4 <span>部件合并与签名</span></h4>
+        <p>客体部件改用 <code>ZIP_DEFLATED</code>、合并失败即硬失败并断言关键文件；签名固定同一把调试证书，可覆盖官方包。</p>
+      </li>
+      <li>
+        <h4>remake.1 <span>建仓与出包</span></h4>
+        <p>在 ubuntu-24.04 上用 GitHub Actions 出 APK，不需要 Mac；修掉「取到签名前旧副本」的制品问题。</p>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== FAQ ===== -->
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">FAQ</div>
+      <h2>几个会被反复问到的问题</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>为什么官方版 GPU 就能跑，我这个分支一开始不行？</summary>
+        <p>库没差，差的是条目：早期工作流只挑了白名单目录去合上游部件，漏了整套 IPA 安装器和 4 个 libadrenotools hooks。缺 hooks 时驱动装载失败，日志就是 <code>libidroid_vulkan: no driver … libvulkan_panfrost.so</code>。现在规则反过来：官方有、本构建没造的一律补上（只排除 <code>META-INF/</code>），并在构建里断言关键文件存在。</p>
+      </details>
+      <details>
+        <summary>能覆盖安装官方包吗？</summary>
+        <p>能。两个包都是同一把调试证书（<code>1E:08:…:59:53</code>），versionCode 由仓库提交数决定且高于 1900，比早期手工包（1884）新。反过来装回官方包也一样，只要它用同一把钥匙签。</p>
+      </details>
+      <details>
+        <summary>包里带苹果的系统吗？</summary>
+        <p>不带。APK 里只有运行环境（内核、显示桥、GPU 通道）和安装器，iOS 固件由设备在首启时自己从苹果服务器下载，需要你自己的网络能到达苹果。</p>
+      </details>
+      <details>
+        <summary>遇到问题该报给谁？</summary>
+        <p>开在本仓库的 issue，<strong>不要</strong>拿去上游报：上游没有这些改动，也复现不了。附机型、Android 版本、<code>uname -a</code> 的内核版本、目标系统版本、卡在哪一步，以及 <code>logcat</code>。</p>
+      </details>
+      <details>
+        <summary>启动卡在某一步怎么办？</summary>
+        <p>看步骤条停在哪：停在「唤醒内核」多半是内核或权限问题；停在「连接显示」查 GPU 通道与 PanVK 是否绿灯；停在「启动 SpringBoard」通常是客体首次引导，需要网络能取到包。</p>
+      </details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <strong style="color:var(--ink-2)">iDroid 个人修改版</strong><br>
+      基于 <a href="https://github.com/tiann/iDroid" target="_blank" rel="noopener">tiann/iDroid</a>，遵循 GPL-3.0-or-later，名称与图形保持原样。<br>
+      本项目与苹果公司无关，不提供任何苹果软件。
+    </div>
+    <div class="foot-links">
+      <a href="https://github.com/robloxdew/iDroid-my-remake" target="_blank" rel="noopener">仓库</a>
+      <a href="https://github.com/robloxdew/iDroid-my-remake/releases" target="_blank" rel="noopener">发行版</a>
+      <a href="https://github.com/robloxdew/iDroid-my-remake/issues" target="_blank" rel="noopener">问题反馈</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== 复制 =====
+document.addEventListener('click', function(ev){
+  var btn = ev.target.closest('.copy');
+  if (!btn) return;
+  var text = btn.getAttribute('data-copy') || '';
+  var done = function(){
+    var old = btn.textContent;
+    btn.textContent = '已复制'; btn.classList.add('done');
+    setTimeout(function(){ btn.textContent = old; btn.classList.remove('done'); }, 1400);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){});
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+});
+</script>
+</body>
+</html>
