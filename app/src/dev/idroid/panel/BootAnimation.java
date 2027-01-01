@@ -64,24 +64,24 @@ final class BootAnimation {
         // The logo: its own outline (taken from the Apple mark), in this picture's units: the
         // body with the bite on its right, and the leaf above it. Scale 0.215 of the mark's own
         // 512 high box, its middle at the origin, so that it fits the tile at the end.
-        apple.moveTo(27.24, 2.73);
-        apple.cubicTo(27.2, -5.16, 30.77, -11.12, 37.99, -15.5);
-        apple.cubicTo(33.95, -21.29, 27.84, -24.47, 19.78, -25.09);
-        apple.cubicTo(12.15, -25.69, 3.81, -20.64, 0.75, -20.64);
-        apple.cubicTo(-2.47, -20.64, -9.87, -24.88, -15.67, -24.88);
-        apple.cubicTo(-27.67, -24.68, -40.42, -15.31, -40.42, 3.76);
-        apple.cubicTo(-40.42, 9.4, -39.39, 15.21, -37.32, 21.22);
-        apple.cubicTo(-34.57, 29.11, -24.64, 48.46, -14.28, 48.14);
-        apple.cubicTo(-14.23, 48.01, -5.03, 44.3, 2.02, 44.3);
-        apple.cubicTo(8.86, 44.3, 12.41, 48.14, 18.45, 48.14);
-        apple.cubicTo(28.9, 47.99, 37.88, 30.41, 40.51, 22.49);
-        apple.cubicTo(26.49, 15.89, 27.24, 3.14, 27.24, 2.74);
+        apple.moveTo(27.24f, 2.73f);
+        apple.cubicTo(27.2f, -5.16f, 30.77f, -11.12f, 37.99f, -15.5f);
+        apple.cubicTo(33.95f, -21.29f, 27.84f, -24.47f, 19.78f, -25.09f);
+        apple.cubicTo(12.15f, -25.69f, 3.81f, -20.64f, 0.75f, -20.64f);
+        apple.cubicTo(-2.47f, -20.64f, -9.87f, -24.88f, -15.67f, -24.88f);
+        apple.cubicTo(-27.67f, -24.68f, -40.42f, -15.31f, -40.42f, 3.76f);
+        apple.cubicTo(-40.42f, 9.4f, -39.39f, 15.21f, -37.32f, 21.22f);
+        apple.cubicTo(-34.57f, 29.11f, -24.64f, 48.46f, -14.28f, 48.14f);
+        apple.cubicTo(-14.23f, 48.01f, -5.03f, 44.3f, 2.02f, 44.3f);
+        apple.cubicTo(8.86f, 44.3f, 12.41f, 48.14f, 18.45f, 48.14f);
+        apple.cubicTo(28.9f, 47.99f, 37.88f, 30.41f, 40.51f, 22.49f);
+        apple.cubicTo(26.49f, 15.89f, 27.24f, 3.14f, 27.24f, 2.74f);
         apple.close();
-        apple.moveTo(15.07, -32.57);
-        apple.cubicTo(20.94, -39.53, 20.4, -45.88, 20.23, -48.15);
-        apple.cubicTo(15.05, -47.85, 9.05, -44.63, 5.63, -40.65);
-        apple.cubicTo(1.87, -36.39, -0.34, -31.13, 0.13, -25.19);
-        apple.cubicTo(5.74, -24.76, 10.86, -27.64, 15.07, -32.57);
+        apple.moveTo(15.07f, -32.57f);
+        apple.cubicTo(20.94f, -39.53f, 20.4f, -45.88f, 20.23f, -48.15f);
+        apple.cubicTo(15.05f, -47.85f, 9.05f, -44.63f, 5.63f, -40.65f);
+        apple.cubicTo(1.87f, -36.39f, -0.34f, -31.13f, 0.13f, -25.19f);
+        apple.cubicTo(5.74f, -24.76f, 10.86f, -27.64f, 15.07f, -32.57f);
         apple.close();
 
         tilePaint.setShader(new LinearGradient(0, TILE_Y - TILE_HALF, 0, TILE_Y + TILE_HALF,
