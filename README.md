@@ -2,9 +2,11 @@
   <img src="assets/idroid-logo.svg" alt="iDroid" width="96" height="96">
 </p>
 
-<h1 align="center">iDroid</h1>
+<h1 align="center">iDroid · 个人修改版</h1>
 
 <p align="center">
+  iDroid 的个人修改版（<code>iDroid-my-remake</code>）：在原版基础上放宽设备限制、重画图标与启动动画。<br>
+  A personal remix of <a href="https://github.com/tiann/iDroid">tiann/iDroid</a>.<br>
   Run unmodified iOS natively on Android, inside an ordinary app.<br>
   Or iPadOS, macOS, watchOS, tvOS.<br>
   No flashing. No root. No CPU emulation.
@@ -12,10 +14,10 @@
 
 <p align="center">
   <a href="https://idroid.run/">Website</a> ·
-  <a href="https://github.com/tiann/iDroid/releases/latest">Download APK</a> ·
+  <a href="https://github.com/tiann/iDroid/releases/latest">上游 APK</a> ·
   <a href="https://youtube.com/shorts/Af5EwiU-crM">Demo Video</a> ·
   <a href="KNOWN-ISSUES.md">Known Issues</a> ·
-  <a href="https://github.com/tiann/iDroid/discussions">Discussions</a>
+  <a href="https://github.com/tiann/iDroid/discussions">上游 Discussions</a>
 </p>
 
 ---
@@ -28,6 +30,27 @@ Apple's other systems are built on the same kernel, so iDroid runs them too: see
 
 > **Work in progress.** Expect rough edges and missing features. iDroid contains no Apple
 > software: the app downloads the firmware directly from Apple's servers onto your device.
+
+## 这个版本改了什么
+
+这是 iDroid 的**非官方个人修改版**，由本仓库维护者自行改动，与上游作者、项目无关，也不代表
+上游的意见。相对 [`tiann/iDroid`](https://github.com/tiann/iDroid) 目前有这些改动：
+
+- **放宽内核检查**：原版要求 Linux 4.19 及以上（带指针认证的 CPU 要求 5.13 及以上），不满足时
+  设置向导会直接拦住。这个版本跳过这道检查，**Linux 4.14 这类老内核的机器也能进入设置、下载
+  固件并尝试启动 iOS**（`Setup.SKIP_KERNEL_GATE`）。
+- **新的图标与启动动画**：启动时不再是从前的安卓机器人吞苹果，而是一滴露水落到蓝色图标上、
+  溅开、再沉进图标里，停住的那一帧就是桌面图标（`tools/gen_logo.py` 生成，
+  `app/src/dev/idroid/panel/BootAnimation.java` 逐帧绘制）。
+- 后续的下载加速、汉化、界面调整等改动都会记在这一节里。
+
+> ⚠️ 放宽内核要求只是让它"进得去、能试"，**不代表一定能跑起来**。老内核上很容易在启动阶段
+> 崩溃、黑屏或反复重启，GPU 不被支持时会退回 CPU 渲染，速度很慢、帧率很低。能不能用请自己实
+> 测：遇到问题先看 [KNOWN-ISSUES.md](KNOWN-ISSUES.md)，**请不要拿这个修改版的问题去给上游报
+> bug**。
+>
+> 本仓库**不提供预编译 APK**，构建方式见 [docs/building.md](docs/building.md)
+> （`scripts/build-apk.sh`）；也可以用你自己的 GitHub Actions 出包。
 
 ## Demo
 
