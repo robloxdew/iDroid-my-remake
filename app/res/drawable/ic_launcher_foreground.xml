@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Written by tools/gen_logo.py: the app icon, in its colours. -->
+<!-- The launcher icon: the apple of the boot animation, in its own white.
+     Written by tools/gen_boot_icon.py from the same outline BootAnimation draws, so that the
+     launcher icon and the picture the boot ends on cannot drift apart. The mark is 37 dp wide
+     inside the 72 dp safe area of an adaptive icon, as it is inside the tile on the boot screen. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
@@ -9,85 +11,10 @@
     <group
         android:translateX="54"
         android:translateY="54"
-        android:scaleX="0.29"
-        android:scaleY="0.29">
-        <path android:pathData="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="0"
-                    android:startY="-68"
-                    android:endX="0"
-                    android:endY="68"
-                    android:startColor="#5AB0FF"
-                    android:endColor="#0B47C4" />
-            </aapt:attr>
-        </path>
-        <group>
-            <clip-path android:pathData="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z" />
-            <path android:pathData="M-62,-50 a62,26 0 1 0 124,0 a62,26 0 1 0 -124,0 z">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="0"
-                        android:startY="-76"
-                        android:endX="0"
-                        android:endY="-24"
-                        android:startColor="#4DFFFFFF"
-                        android:endColor="#00FFFFFF" />
-                </aapt:attr>
-            </path>
-            <path
-                android:pathData="M-54,-56 a26,12 0 1 0 52,0 a26,12 0 1 0 -52,0 z"
-                android:fillAlpha="0.6">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="0"
-                        android:startY="-76"
-                        android:endX="0"
-                        android:endY="-24"
-                        android:startColor="#4DFFFFFF"
-                        android:endColor="#00FFFFFF" />
-                </aapt:attr>
-            </path>
-        </group>
+        android:scaleX="0.456"
+        android:scaleY="0.456">
         <path
-            android:fillColor="#00000000"
-            android:strokeColor="#FFFFFF"
-            android:strokeAlpha="0.22"
-            android:strokeWidth="3"
-            android:pathData="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38Z" />
-        <group
-            android:translateX="46"
-            android:translateY="44"
-            android:scaleX="0.17"
-            android:scaleY="0.17">
-            <path
-                android:fillColor="#FFFFFF"
-                android:fillAlpha="0.72"
-                android:pathData="M0,-104C7,-66 44,-18 44,0C44,24.3 24.3,44 0,44C-24.3,44 -44,24.3 -44,0C-44,-18 -7,-66 0,-104Z" />
-        </group>
-        <group
-            android:translateY="2"
-            android:scaleX="0.42"
-            android:scaleY="0.42">
-            <path android:pathData="M0,-104C7,-66 44,-18 44,0C44,24.3 24.3,44 0,44C-24.3,44 -44,24.3 -44,0C-44,-18 -7,-66 0,-104Z">
-                <aapt:attr name="android:fillColor">
-                    <gradient
-                        android:type="linear"
-                        android:startX="0"
-                        android:startY="-104"
-                        android:endX="0"
-                        android:endY="44"
-                        android:startColor="#EAF4FF"
-                        android:endColor="#BEDCFF" />
-                </aapt:attr>
-            </path>
-            <path
-                android:fillColor="#FFFFFF"
-                android:fillAlpha="0.55"
-                android:pathData="M-25,-8 a9,17 0 1 0 18,0 a9,17 0 1 0 -18,0 z" />
-        </group>
+            android:fillColor="#F8FCFF"
+            android:pathData="M27.24,2.73 C27.2,-5.16,30.77,-11.12,37.99,-15.5 C33.95,-21.29,27.84,-24.47,19.78,-25.09 C12.15,-25.69,3.81,-20.64,0.75,-20.64 C-2.47,-20.64,-9.87,-24.88,-15.67,-24.88 C-27.67,-24.68,-40.42,-15.31,-40.42,3.76 C-40.42,9.4,-39.39,15.21,-37.32,21.22 C-34.57,29.11,-24.64,48.46,-14.28,48.14 C-14.23,48.01,-5.03,44.3,2.02,44.3 C8.86,44.3,12.41,48.14,18.45,48.14 C28.9,47.99,37.88,30.41,40.51,22.49 C26.49,15.89,27.24,3.14,27.24,2.74 Z M15.07,-32.57 C20.94,-39.53,20.4,-45.88,20.23,-48.15 C15.05,-47.85,9.05,-44.63,5.63,-40.65 C1.87,-36.39,-0.34,-31.13,0.13,-25.19 C5.74,-24.76,10.86,-27.64,15.07,-32.57 Z" />
     </group>
 </vector>

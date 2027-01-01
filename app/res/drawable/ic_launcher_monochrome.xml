@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Written by tools/gen_logo.py: the app icon, in one colour. -->
+<!-- The launcher icon in one colour, for themed icons (Android 13+).
+     Written by tools/gen_boot_icon.py from the same outline BootAnimation draws, so that the
+     launcher icon and the picture the boot ends on cannot drift apart. The mark is 37 dp wide
+     inside the 72 dp safe area of an adaptive icon, as it is inside the tile on the boot screen. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -8,11 +11,10 @@
     <group
         android:translateX="54"
         android:translateY="54"
-        android:scaleX="0.29"
-        android:scaleY="0.29">
+        android:scaleX="0.456"
+        android:scaleY="0.456">
         <path
-            android:fillColor="#EAF4FF"
-            android:fillType="evenOdd"
-            android:pathData="M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38L68,38A30,30 0 0 1 38,68L-38,68A30,30 0 0 1 -68,38ZM0,-41.68C2.94,-25.72 18.48,-5.56 18.48,2C18.48,12.21 10.21,20.48 0,20.48C-10.21,20.48 -18.48,12.21 -18.48,2C-18.48,-5.56 -2.94,-25.72 0,-41.68Z" />
+            android:fillColor="#FFFFFF"
+            android:pathData="M27.24,2.73 C27.2,-5.16,30.77,-11.12,37.99,-15.5 C33.95,-21.29,27.84,-24.47,19.78,-25.09 C12.15,-25.69,3.81,-20.64,0.75,-20.64 C-2.47,-20.64,-9.87,-24.88,-15.67,-24.88 C-27.67,-24.68,-40.42,-15.31,-40.42,3.76 C-40.42,9.4,-39.39,15.21,-37.32,21.22 C-34.57,29.11,-24.64,48.46,-14.28,48.14 C-14.23,48.01,-5.03,44.3,2.02,44.3 C8.86,44.3,12.41,48.14,18.45,48.14 C28.9,47.99,37.88,30.41,40.51,22.49 C26.49,15.89,27.24,3.14,27.24,2.74 Z M15.07,-32.57 C20.94,-39.53,20.4,-45.88,20.23,-48.15 C15.05,-47.85,9.05,-44.63,5.63,-40.65 C1.87,-36.39,-0.34,-31.13,0.13,-25.19 C5.74,-24.76,10.86,-27.64,15.07,-32.57 Z" />
     </group>
 </vector>
