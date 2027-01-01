@@ -1,24 +1,24 @@
-# Builds the Android app on GitHub's own Linux runners, for a fork: a run by hand
-# (workflow_dispatch) makes an APK and keeps it as the run's artifact. No Mac is needed and no
-# self-hosted runner is named, which is what apk.yml needs for the parts only Xcode builds.
+# Builds the Android app on GitHub's own Linux runners and publishes a release, for a fork: a run
+# by hand (workflow_dispatch) makes an APK and attaches it to the release of the same version. No
+# Mac is needed and no self-hosted runner is named, which is what apk.yml needs for the parts only
+# Xcode builds.
 #
-# What is not here: the parts `ios` of apk.yml builds on a Mac (the camera provider, the
-# speaker's driver, the IPA installer and the DNS bridge, and the Metal bundles), and the GPU
-# library and drivers `scripts/build-gpu.sh` builds. scripts/build-apk.sh names each missing
-# part and builds regardless, so the APK this makes is the app and its kernel (ikernel), and a
-# run whose log names a missing part says so in its summary. For a complete APK, run apk.yml
-# where a Mac runner is available.
+# The guest side (the daemon, the hooks, the camera and audio providers, the installer, the AirPlay
+# encoder, the GPU pieces) is not built here: scripts/build-apk.sh names each missing part and
+# builds regardless. Those files are taken from the upstream project's own release APK, which was
+# built with them, and added to this one before signing. What is not this commit's guest build: a
+# change to guest/ is not in it.
 #
 # Signing: the repository secret ANDROID_KEYSTORE (build/debug.keystore, base64) signs with the
-# project's key, so the APK installs over the last one; without it, a key made for the run
-# signs, and that APK only installs after the installed one is removed.
+# project's key; without it the tool signs with the debug key it carries itself, which is the same
+# CN=Android Debug, 1E:08:... key this fork's APKs have always carried.
 name: APK (Linux)
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write   # the release at the end
 
 env:
   NDK_VERSION: 30.0.16248370
@@ -76,44 +76,48 @@ jobs:
             echo "signed=true" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::no ANDROID_KEYSTORE secret: signed with a key made for this run, so the APK only installs after the installed one is removed"
+            echo "::warning::no ANDROID_KEYSTORE secret: signed with the debug key the tool carries (CN=Android Debug, 1E:08:...), the same one this fork's APKs have"
           fi
 
-      - name: ikernel
-        run: scripts/build.sh
-
-      - name: APK
-        run: |
-          scripts/build-apk.sh | tee build/apk.log
-          if grep '^build-apk.sh: no' build/apk.log; then
-            echo "::warning::the APK is missing the parts only a Mac builds (apk.yml's ios job); see the log above"
-            echo "incomplete=true" >> "$GITHUB_ENV"
-          fi
-          NAME=iDroid-$(git rev-parse --short HEAD)
-          mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
-          (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256")
-          echo "NAME=$NAME" >> "$GITHUB_ENV"
-          echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_ENV"
-
-      # Only a Mac builds the guest side (waves of proof: apk.yml's ios job). Where it is missing,
-      # take it from the upstream project's own release APK, which was built with it, so the app
-      # has its daemon, hooks, camera, audio, installer, AirPlay encoder and GPU pieces. What is
-      # here is not this commit's guest build: a change to guest/ is not in it.
-      - name: Guest parts from the upstream release
-        continue-on-error: true
+      # The version the APK and the release carry: the upstream tag this fork follows, this run's
+      # number, and a version code above the 1884 of the earlier hand-modified APKs so it installs
+      # over them.
+      - name: Upstream release
+        id: upstream
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG=$(curl -fsSL -H "Authorization: Bearer $GITHUB_TOKEN" \
             https://api.github.com/repos/tiann/iDroid/releases/latest | sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -1)
-          test -n "$TAG" || { echo "::warning::no upstream release named; keeping the host-only APK"; exit 0; }
+          test -n "$TAG" || { echo "::error::upstream has no release to take the guest parts from"; exit 1; }
           URL="https://github.com/tiann/iDroid/releases/download/$TAG/iDroid-$TAG.apk"
-          echo "taking the guest parts of $TAG ($URL)"
-          curl -fsSL -o build/upstream.apk "$URL"
-          python3 - "$TAG" <<'PY'
-          import sys, zipfile
-          tag = sys.argv[1]
-          src, dst = 'build/upstream.apk', 'build/apk/idroid.apk'
+          VERSION="${TAG#v}-remake.${{ github.run_number }}"
+          CODE="$(git rev-list --count HEAD)"; [ "$CODE" -lt 1900 ] && CODE=1900
+          echo "UPSTREAM=$TAG" >> "$GITHUB_ENV"
+          echo "UPSTREAM_APK=$URL" >> "$GITHUB_ENV"
+          echo "VERSION_NAME=$VERSION" >> "$GITHUB_ENV"
+          echo "VERSION_CODE=$CODE" >> "$GITHUB_ENV"
+          echo "NAME=iDroid-$VERSION" >> "$GITHUB_ENV"
+
+      - name: ikernel
+        run: scripts/build.sh
+
+      - name: APK
+        run: scripts/build-apk.sh | tee build/apk.log
+
+      # Where a part the APK needs is built only by a Mac (apk.yml's ios job), take it from the
+      # upstream release APK and add it, never replacing what this build made. The step fails if
+      # the guest side does not come out complete: an APK without its daemon does not run.
+      - name: Guest parts from the upstream release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "taking the guest parts of $UPSTREAM ($UPSTREAM_APK)"
+          curl -fsSL -o build/upstream.apk "$UPSTREAM_APK"
+          ls -l build/upstream.apk
+          python3 - <<'PY'
+          import os, zipfile
+          upstream, built = os.environ['UPSTREAM'], 'build/apk/idroid.apk'
           prefixes = ('assets/daemons/', 'assets/daemons-tv/', 'assets/daemons-mac/', 'assets/hooks-ios/',
                       'assets/hooks-tvos/', 'assets/audio/', 'assets/audio-mac/', 'assets/gamepad/',
                       'assets/camera/', 'assets/airplay/', 'assets/native-clock-phone/',
@@ -122,23 +126,27 @@ jobs:
           libs = ('lib/arm64-v8a/libreims_vgpu.so', 'lib/arm64-v8a/libreims_vgpu_compile.so',
                   'lib/arm64-v8a/libgpuhost.so', 'lib/arm64-v8a/libidroid_vulkan.so',
                   'lib/arm64-v8a/libvulkan_freedreno.so', 'lib/arm64-v8a/libvulkan_panfrost.so')
-          with zipfile.ZipFile(dst) as d:
+          with zipfile.ZipFile(built) as d:
               have = set(d.namelist())
           added = []
-          with zipfile.ZipFile(src) as s, zipfile.ZipFile(dst, 'a') as d:
+          with zipfile.ZipFile('build/upstream.apk') as s, zipfile.ZipFile(built, 'a') as d:
               for name in s.namelist():
                   if name in have or not (name.startswith(prefixes) or name in libs):
                       continue
                   d.writestr(name, s.read(name))
                   added.append(name)
-          print(f'{len(added)} guest files from {tag}')
+          print(str(len(added)) + ' guest files from ' + upstream)
           print('\n'.join(added))
+          with zipfile.ZipFile(built) as d:
+              names = set(d.namelist())
+          print(str(len(names)) + ' files in the APK now')
+          need = ('assets/daemons/idroid-daemon', 'assets/hooks-ios/launchdhook-idroid.dylib',
+                  'lib/arm64-v8a/libvulkan_freedreno.so')
+          missing = [n for n in need if n not in names]
+          if missing:
+              raise SystemExit('missing after the merge: ' + ', '.join(missing))
           PY
-          echo "UPSTREAM=$TAG" >> "$GITHUB_ENV"
 
-      # Without the repository secret the build signs with a key made for the run, which no
-      # installed APK accepts. This re-signs with the debug key this fork's own APKs carry
-      # (CN=Android Debug, 1E:08:...), so a build installs over them.
       - name: Sign with the fork's debug key
         if: steps.key.outputs.signed != 'true'
         run: |
@@ -158,21 +166,48 @@ jobs:
             echo "::warning::apksigner not found, the signature is not printed"
           fi
 
+      # Kept after the sign: the artifact and the release hold what was built, merged and signed.
+      - name: Collect
+        run: |
+          test -f build/apk/idroid.apk
+          mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
+          (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256")
+          ls -l out
+
       - name: Artifact
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ env.NAME }}${{ env.incomplete == 'true' && '-linux-only' || '' }}
+          name: ${{ env.NAME }}
           path: out/
           if-no-files-found: error
+
+      - name: Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ env.VERSION_NAME }}
+        run: |
+          {
+            echo "iDroid 个人修改版 $VERSION_NAME（基于上游 $UPSTREAM）。"
+            echo ""
+            echo "- 内核检查已跳过，4.14 内核的安卓端可直接引导"
+            echo "- 设置 → 设备 → 软件包环境 里有 GitHub 镜像站选项（gh.monlor.com / gh-proxy.com）"
+            echo "- 宿主侧由本仓库构建，客体侧（daemon、hooks、摄像头、音频、GPU 驱动）取上游 $UPSTREAM 的发布版"
+            echo "- 签名：与以往改版同一把调试证书（CN=Android Debug, 1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53），可直接覆盖安装"
+            echo "- 版本 $VERSION_NAME（versionCode $VERSION_CODE）"
+          } > build/notes.txt
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" out/*.apk out/*.sha256 --clobber
+            gh release edit "$TAG" --notes-file build/notes.txt
+          else
+            gh release create "$TAG" out/*.apk out/*.sha256 --title "iDroid 个人修改版 $VERSION_NAME" --notes-file build/notes.txt --latest
+          fi
 
       - name: Summary
         run: |
           {
             echo "### $NAME"
             echo
-            echo "- version: ${version:-unknown}"
+            echo "- upstream guest parts: $UPSTREAM"
             echo "- signed with the repository key: ${{ steps.key.outputs.signed }}"
-            if [ "$incomplete" = "true" ]; then
-              echo "- **missing the parts only a Mac builds**: this APK has the app and ikernel, not the guest-side programs (apk.yml's ios job builds those)"
-            fi
+            echo "- release: v$VERSION_NAME"
           } >> "$GITHUB_STEP_SUMMARY"
