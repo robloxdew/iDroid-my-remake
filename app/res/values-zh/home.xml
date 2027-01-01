@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">iDroid</string>
+    <string name="home_subtitle">选择要启动的系统。iOS 直接在这台设备的处理器和 GPU 上运行。</string>
+    <string name="home_systems">系统</string>
+    <string name="home_more">更多</string>
+    <string name="home_setup">安装系统</string>
+    <string name="home_setup_note">引导：检查设备、下载固件、安装</string>
+    <string name="home_all_settings">打开设置</string>
+    <string name="home_all_settings_note">第二页画的那套设置的完整版</string>
+    <string name="home_current">运行中</string>
+    <string name="home_start_failed">系统启动失败，请重试，或到设置里查看。</string>
+    <string name="home_tab_home">主页</string>
+    <string name="home_tab_settings">设置</string>
+    <string name="home_settings_note">重新绘制：功能与原设置一致，按类分组。</string>
+    <string name="home_settings_groups">分类</string>
+    <string name="home_settings_all">全部</string>
+    <string name="home_settings_all_note">搜索，以及所有分类合成一页</string>
+    <string name="home_group_device">设备</string>
+    <string name="home_group_display">显示</string>
+    <string name="home_group_controls">操控</string>
+    <string name="home_group_apps">应用</string>
+    <string name="home_group_hardware">硬件</string>
+    <string name="home_group_packages">软件包</string>
+    <string name="home_group_language">语言</string>
+    <string name="home_group_support">反馈</string>
+    <string name="home_group_about">关于</string>
+    <string name="home_version">iDroid %1$s</string>
+</resources>
