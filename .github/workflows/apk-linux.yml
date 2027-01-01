@@ -93,8 +93,12 @@ jobs:
           URL="https://github.com/tiann/iDroid/releases/download/$TAG/iDroid-$TAG.apk"
           # The name this fork gives its builds: remake-version.txt when it is there, so that a
           # release can be numbered on its own; the upstream tag and run number otherwise.
-          VERSION="$(head -1 remake-version.txt 2>/dev/null | tr -d '\r\n ' || true)"
-          [ -n "$VERSION" ] || VERSION="${TAG#v}-remake.${{ github.run_number }}"
+          # The name: remake-version.txt holds the line this version is on (0.15.4), and the number
+          # after it is how many times it has been built - the workflow's own run number, which only
+          # grows, so 0.15.4.16 came before 0.15.4.17 and both sort after 0.15.3.
+          BASE="$(head -1 remake-version.txt 2>/dev/null | tr -d '\r\n ' || true)"
+          [ -n "$BASE" ] || BASE="${TAG#v}-remake"
+          VERSION="$BASE.${{ github.run_number }}"
           CODE="$(git rev-list --count HEAD)"; [ "$CODE" -lt 1900 ] && CODE=1900
           echo "UPSTREAM=$TAG" >> "$GITHUB_ENV"
           echo "UPSTREAM_APK=$URL" >> "$GITHUB_ENV"
@@ -173,7 +177,10 @@ jobs:
         run: |
           test -f build/apk/idroid.apk
           mkdir -p out && cp build/apk/idroid.apk "out/$NAME.apk"
-          (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256")
+          # The same bytes under a name that does not change, so the site and any link can point at
+          # /releases/latest/download/iDroid-latest.apk without knowing the build number.
+          cp build/apk/idroid.apk out/iDroid-latest.apk
+          (cd out && sha256sum "$NAME.apk" "iDroid-latest.apk" | tee "$NAME.apk.sha256")
           ls -l out
 
       - name: Artifact
