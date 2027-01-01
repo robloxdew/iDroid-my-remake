@@ -99,6 +99,23 @@ iDroid 本身不含任何苹果软件，固件由 App 直接从苹果服务器�
   客体侧程序（相机、扬声器驱动、IPA 安装器、DNS 桥、Metal bundle）与 GPU 库，因此产物名带
   `-linux-only` 后缀。想要完整包，去跑 `apk.yml` 并且有一台 Mac。
 
+### 7. 打开先到「主页」，底部两个滑块：主页 / 设置
+
+打开 App 不再直接进 iOS，先到一页自己的 **主页**（`HomeActivity`，它是新的 LAUNCHER，
+`MainActivity` 退成普通页面）。底部中央两枚药丸形滑块可以左右切页：
+
+- **主页**：列出 `Device.listed()` 的七个系统（iPhone / iPad / Mac / Watch / TV / HomeView / Vision），
+  每行是图标、名称、系统与版本、以及「已安装」或「需下载 xx」；点已安装的系统直接进
+  `MainActivity`，换系统时先 `Kernel.switchTo()` 把正在跑的结束掉，再照常启动；未安装的直接进
+  安装向导。当前系统那一行显示「运行中」。
+- **设置**：**重新画过的一页**，不再是原来那一列系统行——九张分类卡片（设备、显示、操控、应用、
+  硬件、软件包、语言、反馈、关于）两列排开，点进去仍是原来那个页面，功能与原来完全一致；
+  末尾「全部」卡片进原有的 `SettingsActivity` 主页面（带搜索）。为此把
+  `SettingsActivity.EXTRA_PAGE` 从 `private` 提到 `internal`，`HomeActivity` 才能按页打开。
+
+图标、字号、卡片圆角与配色全部沿用 `dev.idroid.panel.ui` 里那套（`Tile`/`IconTile`/`Type`/
+`Palette`），所以深浅色主题、语言切换、字号跟随系统都和其余页面一致。
+
 ## 怎么拿到能装的 APK
 
 本仓库**不提供预编译 APK**，也不发布签好名的安装包。两条路：
