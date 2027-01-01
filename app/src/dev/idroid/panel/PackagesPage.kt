@@ -9,6 +9,7 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import dev.idroid.panel.ui.ChoiceItem
 import dev.idroid.panel.ui.Item
+import dev.idroid.panel.ui.Mark
 import dev.idroid.panel.ui.Option
 import dev.idroid.panel.ui.RowItem
 import dev.idroid.panel.ui.Section
@@ -100,6 +101,17 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
                 }),
                 footer = text(R.string.settings_tweaks_detail),
             ),
+            Section(
+                listOf(RowItem(
+                    text(R.string.settings_sources_title),
+                    value = if (GuestSources.current(root)) text(R.string.settings_sources_present, GuestSources.REPOS.size)
+                    else text(R.string.settings_sources_none),
+                    mark = Mark.NEXT,
+                    keywords = "source repo apt irisin sileo deb 源 软件源 插件",
+                    onClick = { writeSources() },
+                )),
+                footer = text(R.string.settings_sources_detail),
+            ),
             Section(listOf(action(R.string.settings_bootstrap_uninstall, "remove 卸载", danger = true, onClick = ::uninstall))),
         )
     }
@@ -150,6 +162,22 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
     ) {
         GithubMirror.set(panel, GithubMirror.PRESETS[it])
         a.changed()
+    }
+
+    /** Writes the fork's repositories into the guest's apt configuration, on a thread of its own. */
+    private fun writeSources() {
+        thread(name = "guest-sources") {
+            val wrote = GuestSources.ensure(root)
+            val there = GuestSources.current(root)
+            a.runOnUiThread {
+                say(
+                    R.string.settings_sources_title,
+                    if (there) a.getString(R.string.settings_sources_written, GuestSources.REPOS.size)
+                    else a.getString(R.string.settings_sources_none),
+                )
+                if (wrote || there) a.changed()
+            }
+        }
     }
 
     private fun allowTweaks(key: String) {
@@ -206,6 +234,9 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
                 }
                 try {
                     client.installBootstrap(wanted, also, null, ::told)
+                    // Irisin comes with the Procursus sources only: the rest are the host's to write,
+                    // and it does so with the bootstrap still fresh rather than on the next boot.
+                    GuestSources.ensure(root)
                 } finally {
                     watch.interrupt()
                 }

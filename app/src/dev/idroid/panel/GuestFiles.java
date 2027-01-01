@@ -120,6 +120,9 @@ final class GuestFiles {
         timeZone(root, device);
         registry(c, root);
         if (enableCamera) camera(c, root);
+        // The package manager's default sources, written again if the guest lost its copy (a
+        // reinstall of the bootstrap replaces etc/apt): the host owns that file, not the guest.
+        if (enablePackages) GuestSources.ensure(root);
     }
 
     /**

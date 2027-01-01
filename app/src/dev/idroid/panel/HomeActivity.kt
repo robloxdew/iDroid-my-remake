@@ -182,6 +182,7 @@ class HomeActivity : ScreenActivity() {
             Pages.APPS to R.string.home_group_apps,
             Pages.HARDWARE to R.string.home_group_hardware,
             Pages.PACKAGES to R.string.home_group_packages,
+            Pages.FILES to R.string.home_group_files,
             Pages.LANGUAGE to R.string.home_group_language,
             Pages.SUPPORT to R.string.home_group_support,
             Pages.ABOUT to R.string.home_group_about,
