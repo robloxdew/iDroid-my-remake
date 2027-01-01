@@ -74,7 +74,8 @@ final class SplashView extends View {
     protected void onDraw(Canvas c) {
         float width = getWidth(), height = getHeight();
         float scale = Math.min(width, height);
-        float unit = scale * (still ? 0.86f : 0.62f) / BootAnimation.WIDTH;
+        // The mark fills its view; the story keeps room under it for the panel's words.
+        float unit = still ? scale / (2 * BootAnimation.TILE_HALF) : scale * 0.62f / BootAnimation.WIDTH;
         if (still) {
             // The mark alone: the tile fills the view, its middle the view's.
             animation.drawStill(c, width / 2f, height / 2f - BootAnimation.TILE_Y * unit, unit);

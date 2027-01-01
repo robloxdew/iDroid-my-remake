@@ -29,7 +29,8 @@ import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 
 /**
- * New versions of the app: the project's latest release on GitHub (drafts and pre-releases
+ * New versions of the app: this fork's latest release on GitHub (robloxdew/iDroid-my-remake,
+ * UpdateSite.REPO; drafts and pre-releases
  * are not "latest"), compared with this one's version name. At a start (onLaunch) a newer one
  * is offered in a dialog, unless the user put it off (a day) or skipped it; the settings'
  * check (AboutPage) offers it always. The download is the release's APK, in the

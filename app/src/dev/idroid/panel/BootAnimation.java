@@ -32,8 +32,8 @@ final class BootAnimation {
 
     // The tile the logo ends in, and the logo inside it.
     static final float TILE_HALF = 64, TILE_CORNER = 29, TILE_Y = -2;
-    private static final float WRAPPED = 0.60f;   // the logo, once the tile has wrapped it
-    private static final float APPLE_TOP = -52;   // where the drop lands, in the logo's own units
+    private static final float WRAPPED = 0.76f;   // the logo, once the tile has wrapped it
+    private static final float APPLE_TOP = -50;   // where the drop lands, in the logo's own units
 
     // The story, in seconds of a cycle.
     private static final float APPEAR = 0.5f;
@@ -49,7 +49,6 @@ final class BootAnimation {
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path drop = new Path();
     private final Path apple = new Path();
-    private final Path leaf = new Path();
 
     BootAnimation() {
         // The drop: from the tip, down its right side into the circle, round the bottom and
@@ -62,25 +61,28 @@ final class BootAnimation {
         drop.cubicTo(-r, -18, -7, -66, 0, tip);
         drop.close();
 
-        // The logo: two lobes and a round bottom, with a bite taken out of its right side.
-        Path body = new Path();
-        body.moveTo(0, -34);
-        body.cubicTo(-10, -54, -36, -54, -44, -30);
-        body.cubicTo(-50, -10, -46, 16, -31, 36);
-        body.cubicTo(-22, 48, -12, 56, 0, 56);
-        body.cubicTo(12, 56, 22, 48, 31, 36);
-        body.cubicTo(46, 16, 50, -10, 44, -30);
-        body.cubicTo(36, -54, 10, -54, 0, -34);
-        body.close();
-        Path bite = new Path();
-        bite.addCircle(46, -8, 28, Path.Direction.CW);
-        apple.op(body, bite, Path.Op.DIFFERENCE);
-
-        // The leaf above it, leaning right.
-        leaf.moveTo(1, -40);
-        leaf.cubicTo(8, -62, 30, -70, 36, -60);
-        leaf.cubicTo(31, -44, 13, -40, 1, -40);
-        leaf.close();
+        // The logo: its own outline (taken from the Apple mark), in this picture's units: the
+        // body with the bite on its right, and the leaf above it. Scale 0.215 of the mark's own
+        // 512 high box, its middle at the origin, so that it fits the tile at the end.
+        apple.moveTo(27.24, 2.73);
+        apple.cubicTo(27.2, -5.16, 30.77, -11.12, 37.99, -15.5);
+        apple.cubicTo(33.95, -21.29, 27.84, -24.47, 19.78, -25.09);
+        apple.cubicTo(12.15, -25.69, 3.81, -20.64, 0.75, -20.64);
+        apple.cubicTo(-2.47, -20.64, -9.87, -24.88, -15.67, -24.88);
+        apple.cubicTo(-27.67, -24.68, -40.42, -15.31, -40.42, 3.76);
+        apple.cubicTo(-40.42, 9.4, -39.39, 15.21, -37.32, 21.22);
+        apple.cubicTo(-34.57, 29.11, -24.64, 48.46, -14.28, 48.14);
+        apple.cubicTo(-14.23, 48.01, -5.03, 44.3, 2.02, 44.3);
+        apple.cubicTo(8.86, 44.3, 12.41, 48.14, 18.45, 48.14);
+        apple.cubicTo(28.9, 47.99, 37.88, 30.41, 40.51, 22.49);
+        apple.cubicTo(26.49, 15.89, 27.24, 3.14, 27.24, 2.74);
+        apple.close();
+        apple.moveTo(15.07, -32.57);
+        apple.cubicTo(20.94, -39.53, 20.4, -45.88, 20.23, -48.15);
+        apple.cubicTo(15.05, -47.85, 9.05, -44.63, 5.63, -40.65);
+        apple.cubicTo(1.87, -36.39, -0.34, -31.13, 0.13, -25.19);
+        apple.cubicTo(5.74, -24.76, 10.86, -27.64, 15.07, -32.57);
+        apple.close();
 
         tilePaint.setShader(new LinearGradient(0, TILE_Y - TILE_HALF, 0, TILE_Y + TILE_HALF,
                 LIGHT, DEEP, Shader.TileMode.CLAMP));
@@ -142,7 +144,6 @@ final class BootAnimation {
         fill.setColor(WHITE);
         fill.setAlpha(alpha);
         c.drawPath(apple, fill);
-        c.drawPath(leaf, fill);
         c.restore();
 
         drawRipple(c, u, alpha);

@@ -11,7 +11,11 @@ import java.net.URISyntaxException;
  * on a JVM.
  */
 final class UpdateSite {
-    static final String REPO = "tiann/iDroid";
+    /**
+     * This fork, not the upstream project: what is offered is a release of this repository's own
+     * workflow, signed with the key this app's APK was signed with, so it installs over it.
+     */
+    static final String REPO = "robloxdew/iDroid-my-remake";
     static final String BETA_TAG = "beta";  // the pre-release apk.yml keeps at the latest beta build
     private static final String SITE = "https://github.com/" + REPO;
 
@@ -32,12 +36,13 @@ final class UpdateSite {
     }
 
     /**
-     * The APK of the release of a tag, by the name the workflow gives it
-     * (.github/workflows/apk.yml: "iDroid-" and the tag, its slashes as dashes), which makes
-     * a pre-release build's "iDroid-beta.apk".
+     * The APK of the release of a tag, by the name this fork's workflow gives it: "iDroid-" and the
+     * version the tag names without its "v" (.github/workflows/apk-linux.yml), which makes the
+     * "iDroid-0.15.3-remake.apk" of the tag "v0.15.3-remake".
      */
     static String asset(String tag) {
-        return SITE + "/releases/download/" + tag + "/iDroid-" + tag.replace('/', '-') + ".apk";
+        String version = versionOfTag(tag);
+        return SITE + "/releases/download/" + tag + "/iDroid-" + (version == null ? tag : version) + ".apk";
     }
 
     /**
