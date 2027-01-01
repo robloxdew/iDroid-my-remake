@@ -7,4 +7,9 @@
     <string name="boot_step_home">Drawing the Home Screen</string>
     <string name="boot_step_done">iOS is running</string>
     <string name="boot_step_line">Step %1$d of %2$d · %3$s · %4$d%%</string>
+    <!-- The corner of the boot screen (PanelView.drawBootHud), only when 显示 turns it on. -->
+    <string name="boot_hud_memory">Memory %1$d MB</string>
+    <string name="boot_hud_uptime">Up %1$s</string>
+    <string name="boot_hud_signal">Signal %1$s ago</string>
+    <string name="boot_hud_signal_none">No picture yet</string>
 </resources>

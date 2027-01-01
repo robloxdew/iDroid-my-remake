@@ -21,4 +21,6 @@
     <string name="settings_dynamic_island_always">Always</string>
     <string name="settings_lock_screen">Lock Screen</string>
     <string name="settings_lock_screen_detail">Locks iOS when you leave iDroid or Android\'s screen turns off. There is no passcode, so this is not protection; Android\'s lock is.</string>
+    <string name="phone_boot_hud">Show runtime info while iOS starts</string>
+    <string name="phone_boot_hud_detail">Top right of the boot screen: memory this app holds, how long this start has been going, and how long ago iOS last gave a picture. Off by default.</string>
 </resources>
