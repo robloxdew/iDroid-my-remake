@@ -27,6 +27,7 @@ import re
 
 LIGHT, DEEP = "#5AB0FF", "#0B47C4"
 TILE, GLYPH, BLACK = "#1E7BFF", "#EAF4FF", "#000000"
+DROP_DEEP = "#BEDCFF"
 
 # The icon: a rounded square, its middle at the origin, corner radius 30.
 TILE_PATH = ("M-68,-38A30,30 0 0 1 -38,-68L38,-68A30,30 0 0 1 68,-38"
@@ -69,11 +70,51 @@ def _placed(path, scale, dy):
     return re.sub(r"-?\d+(?:\.\d+)?", lambda m: next(order), path)
 
 
-def _icon(tile=TILE, glyph=GLYPH):
-    """The app icon: its body, then the drop standing in it."""
-    return ('<path fill="%s" d="%s"/>\n'
-            '<g transform="translate(0 %s) scale(%s)"><path fill="%s" d="%s"/></g>\n'
-            % (tile, TILE_PATH, n(GLYPH_Y), n(GLYPH_SCALE), glyph, DROP_PATH))
+def _glass():
+    """The shine on the icon's face: two diagonal streaks, kept inside its rounded corners."""
+    return ('<ellipse cx="0" cy="-50" rx="62" ry="26" fill="url(#sheen)"/>\n'
+            '<ellipse cx="-28" cy="-56" rx="26" ry="12" fill="url(#sheen)" opacity="0.6"/>\n')
+
+
+def _shine():
+    """The drop's own light: one highlight up its left side, the way a drop holds light."""
+    return ('<ellipse cx="-16" cy="-8" rx="9" ry="17" fill="#FFFFFF" opacity="0.55"'
+            ' transform="rotate(-14 -16 -8)"/>\n')
+
+
+def _bead():
+    """A bead of the splash left on the icon's face, below and right of the drop."""
+    return ('<g transform="translate(46 44) scale(0.17)"><path fill="#FFFFFF"'
+            ' opacity="0.72" d="%s"/></g>\n' % DROP_PATH)
+
+
+def _defs():
+    """The two gradients and the tile's outline as a clip, for the still picture."""
+    return (
+        '<defs>'
+        '<linearGradient id="body" x1="0" y1="%s" x2="0" y2="%s" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+        '<linearGradient id="drop" x1="0" y1="-104" x2="0" y2="44" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="%s"/><stop offset="1" stop-color="%s"/></linearGradient>'
+        '<linearGradient id="sheen" x1="0" y1="-76" x2="0" y2="-24" gradientUnits="userSpaceOnUse">'
+        '<stop offset="0" stop-color="#FFFFFF" stop-opacity="0.30"/>'
+        '<stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>'
+        '<clipPath id="tile"><path d="%s"/></clipPath>'
+        '</defs>\n'
+        % (n(TILE_TOP), n(-TILE_TOP), LIGHT, DEEP, GLYPH, DROP_DEEP, TILE_PATH)
+    )
+
+
+def _icon():
+    """The app icon: its body, the shine on it, its rim, the drop with its light and a bead."""
+    return (
+        '<path fill="url(#body)" d="%s"/>\n'
+        '<g clip-path="url(#tile)">%s</g>\n'
+        '<path fill="none" stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="3" d="%s"/>\n'
+        '%s'
+        '<g transform="translate(0 %s) scale(%s)"><path fill="url(#drop)" d="%s"/>%s</g>\n'
+        % (TILE_PATH, _glass(), TILE_PATH, _bead(), n(GLYPH_Y), n(GLYPH_SCALE), DROP_PATH, _shine())
+    )
 
 
 def logo_svg():
@@ -85,8 +126,9 @@ def logo_svg():
         "<!-- Written by tools/gen_logo.py. -->\n"
         "<title>iDroid: a blue app icon with a dew drop on it</title>\n"
         '<desc>The icon and the drop are the project\'s own drawings.</desc>\n'
+        '%s'
         '<rect x="-200" y="-200" width="400" height="400" rx="44" fill="%s"/>\n'
-        "%s</svg>\n" % (BLACK, _icon())
+        "%s</svg>\n" % (_defs(), BLACK, _icon())
     )
 
 
@@ -193,6 +235,7 @@ def boot_svg():
 FOREGROUND = """<?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tools/gen_logo.py: the app icon, in its colours. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
@@ -202,16 +245,89 @@ FOREGROUND = """<?xml version="1.0" encoding="utf-8"?>
         android:translateY="54"
         android:scaleX="0.29"
         android:scaleY="0.29">
-        <path android:fillColor="%s" android:pathData="%s" />
+        <path android:pathData="%s">
+            <aapt:attr name="android:fillColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="0"
+                    android:startY="%s"
+                    android:endX="0"
+                    android:endY="%s"
+                    android:startColor="%s"
+                    android:endColor="%s" />
+            </aapt:attr>
+        </path>
+        <group>
+            <clip-path android:pathData="%s" />
+            <path android:pathData="M-62,-50 a62,26 0 1 0 124,0 a62,26 0 1 0 -124,0 z">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0"
+                        android:startY="-76"
+                        android:endX="0"
+                        android:endY="-24"
+                        android:startColor="#4DFFFFFF"
+                        android:endColor="#00FFFFFF" />
+                </aapt:attr>
+            </path>
+            <path
+                android:pathData="M-54,-56 a26,12 0 1 0 52,0 a26,12 0 1 0 -52,0 z"
+                android:fillAlpha="0.6">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0"
+                        android:startY="-76"
+                        android:endX="0"
+                        android:endY="-24"
+                        android:startColor="#4DFFFFFF"
+                        android:endColor="#00FFFFFF" />
+                </aapt:attr>
+            </path>
+        </group>
+        <path
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeAlpha="0.22"
+            android:strokeWidth="3"
+            android:pathData="%s" />
+        <group
+            android:translateX="46"
+            android:translateY="44"
+            android:scaleX="0.17"
+            android:scaleY="0.17">
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillAlpha="0.72"
+                android:pathData="%s" />
+        </group>
         <group
             android:translateY="%s"
             android:scaleX="%s"
             android:scaleY="%s">
-            <path android:fillColor="%s" android:pathData="%s" />
+            <path android:pathData="%s">
+                <aapt:attr name="android:fillColor">
+                    <gradient
+                        android:type="linear"
+                        android:startX="0"
+                        android:startY="-104"
+                        android:endX="0"
+                        android:endY="44"
+                        android:startColor="%s"
+                        android:endColor="%s" />
+                </aapt:attr>
+            </path>
+            <path
+                android:fillColor="#FFFFFF"
+                android:fillAlpha="0.55"
+                android:pathData="M-25,-8 a9,17 0 1 0 18,0 a9,17 0 1 0 -18,0 z" />
         </group>
     </group>
 </vector>
-""" % (TILE, TILE_PATH, GLYPH_Y, GLYPH_SCALE, GLYPH_SCALE, GLYPH, DROP_PATH)
+""" % (TILE_PATH, n(TILE_TOP), n(-TILE_TOP), LIGHT, DEEP, TILE_PATH, TILE_PATH, DROP_PATH,
+       GLYPH_Y, GLYPH_SCALE, GLYPH_SCALE, DROP_PATH, GLYPH, DROP_DEEP)
+
 
 MONOCHROME = """<?xml version="1.0" encoding="utf-8"?>
 <!-- Written by tools/gen_logo.py: the app icon, in one colour. -->
