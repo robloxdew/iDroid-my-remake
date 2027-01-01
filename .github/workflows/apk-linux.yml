@@ -118,20 +118,16 @@ jobs:
           python3 - <<'PY'
           import os, zipfile
           upstream, built = os.environ['UPSTREAM'], 'build/apk/idroid.apk'
-          prefixes = ('assets/daemons/', 'assets/daemons-tv/', 'assets/daemons-mac/', 'assets/hooks-ios/',
-                      'assets/hooks-tvos/', 'assets/audio/', 'assets/audio-mac/', 'assets/gamepad/',
-                      'assets/camera/', 'assets/airplay/', 'assets/native-clock-phone/',
-                      'assets/native-clock-watch/', 'assets/gpu/', 'assets/gpu-mac/', 'assets/gpu-watch/',
-                      'assets/gpu-vision/')
-          libs = ('lib/arm64-v8a/libreims_vgpu.so', 'lib/arm64-v8a/libreims_vgpu_compile.so',
-                  'lib/arm64-v8a/libgpuhost.so', 'lib/arm64-v8a/libidroid_vulkan.so',
-                  'lib/arm64-v8a/libvulkan_freedreno.so', 'lib/arm64-v8a/libvulkan_panfrost.so')
+          # Everything the upstream APK has and this build did not make: the guest side, the
+          # IPA installer's payload, libadrenotools' hooks (what loads Turnip and PanVK), the
+          # GPU bundle. Nothing of this build is replaced, and the signature files are left out.
+          skip = ('META-INF/',)
           with zipfile.ZipFile(built) as d:
               have = set(d.namelist())
           added = []
           with zipfile.ZipFile('build/upstream.apk') as s, zipfile.ZipFile(built, 'a') as d:
               for name in s.namelist():
-                  if name in have or not (name.startswith(prefixes) or name in libs):
+                  if name in have or name.endswith('/') or name.startswith(skip):
                       continue
                   info = zipfile.ZipInfo(name, date_time=(1981, 1, 1, 1, 1, 0))
                   info.compress_type = zipfile.ZIP_DEFLATED
@@ -143,7 +139,8 @@ jobs:
               names = set(d.namelist())
           print(str(len(names)) + ' files in the APK now')
           need = ('assets/daemons/idroid-daemon', 'assets/hooks-ios/launchdhook-idroid.dylib',
-                  'lib/arm64-v8a/libvulkan_freedreno.so')
+                  'lib/arm64-v8a/libvulkan_freedreno.so', 'lib/arm64-v8a/libmain_hook.so',
+                  'assets/share/Payload/Install.app/Install')
           missing = [n for n in need if n not in names]
           if missing:
               raise SystemExit('missing after the merge: ' + ', '.join(missing))
