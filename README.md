@@ -54,12 +54,20 @@ iDroid 本身不含任何苹果软件，固件由 App 直接从苹果服务器�
 
 - 应用图标换成「一滴露珠落在应用图标上」（矢量图，自适应图标的前景与单色层都在
   `app/res/drawable/` 里）；
+- 图标内容更丰富：蓝色圆角方块改成**上浅下深的渐变**，加一层柔和的高光（渐变淡出）、
+  一圈浅色描边，露珠本身也带渐变与一道高光，右下角留一颗溅起的小水珠；
+- 矢量图用 `<aapt:attr>` 的渐变填充（`minSdk` 26 起原生支持），不是位图，各密度都清楚；
 - 启动动画（`BootAnimation.java`）改成同一段故事：露珠下落 → 砸扁 → 溅起水珠 → 涟漪 → 沉入图标，
   循环 3.4 秒；
 - 两者由 `tools/gen_logo.py` 一处生成（`assets/idroid-logo.svg`、`assets/idroid-boot.svg` 与两套
   vector drawable 同源），`scripts/test_gen_logo.py` 校验产物与仓库文件逐字节一致。
 
-### 3. 设置 → 设备 → 软件包环境：GitHub 镜像站
+### 3. 准备（引导）页面加了一颗设置按钮
+
+设置向导跑着的时候（内核检查、下载固件、首次启动），右上角有一颗齿轮按钮，点开就是
+**设置**（`SettingsActivity`），不用退出引导再找入口。返回后向导还停在原来那一步。
+
+### 4. 设置 → 设备 → 软件包环境：GitHub 镜像站
 
 国内直连 GitHub 经常卡在几 KB/s，装软件包环境时最容易失败。这个版本在
 **设置 → 设备 → 软件包环境** 里加了一行 **GitHub mirror**：
@@ -73,7 +81,7 @@ iDroid 本身不含任何苹果软件，固件由 App 直接从苹果服务器�
 - 覆盖范围：**iDroid 在宿主侧发起的下载**——更新检查给出的 APK、软件包环境下宿主抓取的文件。
   客体里 daemon 自己去 GitHub 拉 Irisin 的那一段在客体内部，**不受这个开关影响**。
 
-### 4. 自带的 Actions 工作流
+### 5. 自带的 Actions 工作流
 
 - `.github/workflows/apk.yml`：上游的完整构建（Linux + 一台 macOS runner），产物最全；
 - `.github/workflows/apk-linux.yml`：**本改版新增**，在 GitHub 自己的 Linux runner 上手点一下就能出
