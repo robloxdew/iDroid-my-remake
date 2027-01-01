@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The page the app opens on: the systems to start, and a settings of its own. -->
+<resources>
+    <string name="home_title">iDroid</string>
+    <string name="home_subtitle">Pick the system to start. iOS runs on this device\'s own processor and GPU.</string>
+    <string name="home_systems">Systems</string>
+    <string name="home_more">More</string>
+    <string name="home_setup">Install a system</string>
+    <string name="home_setup_note">The guide: check the device, download the firmware, install it</string>
+    <string name="home_all_settings">Open the settings</string>
+    <string name="home_all_settings_note">The page the second tab draws, in full</string>
+    <string name="home_current">Running</string>
+    <string name="home_start_failed">The system could not be started. Try again, or open the settings.</string>
+    <string name="home_tab_home">Home</string>
+    <string name="home_tab_settings">Settings</string>
+    <string name="home_settings_note">Drawn anew: the same settings as before, grouped.</string>
+    <string name="home_settings_groups">Groups</string>
+    <string name="home_settings_all">Everything</string>
+    <string name="home_settings_all_note">Search, and every group in one page</string>
+    <string name="home_group_device">Device</string>
+    <string name="home_group_display">Display</string>
+    <string name="home_group_controls">Controls</string>
+    <string name="home_group_apps">Apps</string>
+    <string name="home_group_hardware">Hardware</string>
+    <string name="home_group_packages">Packages</string>
+    <string name="home_group_language">Language</string>
+    <string name="home_group_support">Support</string>
+    <string name="home_group_about">About</string>
+    <string name="home_version">iDroid %1$s</string>
+</resources>
