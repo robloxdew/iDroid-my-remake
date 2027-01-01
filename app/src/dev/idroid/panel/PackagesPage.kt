@@ -233,10 +233,12 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
                     }
                 }
                 try {
-                    client.installBootstrap(wanted, also, null, ::told)
+                    val installed = client.installBootstrap(wanted, also, null, ::told)
                     // Irisin comes with the Procursus sources only: the rest are the host's to write,
                     // and it does so with the bootstrap still fresh rather than on the next boot.
                     GuestSources.ensure(root)
+                    // What the work returns, for the caller below: the sources are a side effect.
+                    installed
                 } finally {
                     watch.interrupt()
                 }
