@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The guest's own files in the settings (GuestTreePage), and the repositories the package
+     manager starts with (GuestSources). -->
+<resources>
+    <string name="settings_files_title">System files</string>
+    <string name="settings_files_here">In this folder</string>
+    <string name="settings_files_up">Up one level</string>
+    <string name="settings_files_counts">%1$d folders, %2$d files</string>
+    <string name="settings_files_detail">The guest system\'s own files, read from the host: the tree the kernel boots from. Nothing here is changed - it is to look at, and a link that points at the guest\'s own absolute path shows as a file rather than opening.</string>
+    <string name="settings_files_folder">Folder</string>
+    <string name="settings_files_denied">Not readable</string>
+    <string name="settings_files_size">Size: %1$s</string>
+    <string name="settings_files_time">Changed: %1$s</string>
+    <string name="settings_files_time_unknown">unknown</string>
+    <string name="settings_files_empty">(empty file)</string>
+    <string name="settings_sources_title">Software sources</string>
+    <string name="settings_sources_detail">The repositories Irisin starts with - OwnGoal, iauth, ElleKit, Chariz, Havoc and the rest - written into the guest\'s apt configuration as sources.list.d/idroid-extra.list. A bootstrap installed from here comes with the Procursus defaults only; this writes the others in, and Irisin finds them at its next refresh.</string>
+    <string name="settings_sources_write">Write my sources into the guest</string>
+    <string name="settings_sources_written">Wrote %1$d repositories.</string>
+    <string name="settings_sources_none">No bootstrap</string>
+    <string name="settings_sources_present">%1$d repositories</string>
+    <string name="home_group_files">Files</string>
+</resources>
