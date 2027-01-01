@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Where a start of iOS has got to, said under the splash animation (BootProgress). -->
+<resources>
+    <string name="boot_step_kernel">Waking the kernel</string>
+    <string name="boot_step_panel">Connecting the display</string>
+    <string name="boot_step_springboard">Starting SpringBoard</string>
+    <string name="boot_step_home">Drawing the Home Screen</string>
+    <string name="boot_step_done">iOS is running</string>
+    <string name="boot_step_line">Step %1$d of %2$d · %3$s · %4$d%%</string>
+</resources>
