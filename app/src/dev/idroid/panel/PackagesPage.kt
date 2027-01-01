@@ -243,7 +243,8 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
             },
         ) { result ->
             again()
-            result.onSuccess(::installed).onFailure {
+            // Named rather than a reference: installed() and installed(InstallResult) share a name.
+            result.onSuccess { installed(it) }.onFailure {
                 if (it is DaemonClient.RpcException && it.isAlreadyInstalled) say(
                     R.string.settings_bootstrap_install_title, a.getString(R.string.settings_bootstrap_already_installed),
                 ) else failed(R.string.settings_bootstrap_install_failed_title, R.string.settings_bootstrap_install_failed, it)
