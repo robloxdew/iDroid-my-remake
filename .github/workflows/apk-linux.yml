@@ -133,7 +133,9 @@ jobs:
               for name in s.namelist():
                   if name in have or not (name.startswith(prefixes) or name in libs):
                       continue
-                  d.writestr(name, s.read(name))
+                  info = zipfile.ZipInfo(name, date_time=(1981, 1, 1, 1, 1, 0))
+                  info.compress_type = zipfile.ZIP_DEFLATED
+                  d.writestr(info, s.read(name))
                   added.append(name)
           print(str(len(added)) + ' guest files from ' + upstream)
           print('\n'.join(added))
