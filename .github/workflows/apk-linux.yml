@@ -48,6 +48,8 @@ jobs:
           [ -f "$JAR" ] || yes | "$SDKMANAGER" "platforms;android-37.0" >/dev/null
           test -f "$JAR"
           command -v ninja >/dev/null || { sudo apt-get update -q && sudo apt-get install -y -q ninja-build; }
+          # apksigner, only to say which key signed the APK (Verify signature below).
+          [ -d "$ANDROID_HOME/build-tools/36.0.0" ] || yes | "$SDKMANAGER" "build-tools;36.0.0" >/dev/null || true
 
       - uses: actions/setup-go@v7
         with:
@@ -92,6 +94,15 @@ jobs:
           (cd out && sha256sum "$NAME.apk" | tee "$NAME.apk.sha256")
           echo "NAME=$NAME" >> "$GITHUB_ENV"
           echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_ENV"
+
+      - name: Verify signature
+        run: |
+          APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs build/apk/idroid.apk | grep -i 'SHA-256' || true
+          else
+            echo "::warning::apksigner not found, the signature is not printed"
+          fi
 
       - name: Artifact
         uses: actions/upload-artifact@v7
