@@ -112,7 +112,12 @@ final class GuestSources {
             Log.w(TAG, "Cannot write " + f, e);
             return false;
         }
-        PackageBootstrap.setPosixMode(f, 0644, false);
+        try {
+            PackageBootstrap.setPosixMode(f, 0644, false);
+        } catch (IOException e) {
+            // The file is written; apt reads it either way, and a mode that did not take is logged.
+            Log.w(TAG, "Cannot set the mode of " + f, e);
+        }
         Log.i(TAG, "Wrote " + REPOS.length + " package sources to " + f);
         return true;
     }
