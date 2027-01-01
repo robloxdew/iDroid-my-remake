@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="boot_step_kernel">唤醒内核</string>
+    <string name="boot_step_panel">连接显示</string>
+    <string name="boot_step_springboard">启动 SpringBoard</string>
+    <string name="boot_step_home">绘制主屏幕</string>
+    <string name="boot_step_done">iOS 已启动</string>
+    <string name="boot_step_line">第 %1$d/%2$d 步 · %3$s · %4$d%%</string>
+</resources>
