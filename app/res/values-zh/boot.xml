@@ -6,4 +6,8 @@
     <string name="boot_step_home">绘制主屏幕</string>
     <string name="boot_step_done">iOS 已启动</string>
     <string name="boot_step_line">第 %1$d/%2$d 步 · %3$s · %4$d%%</string>
+    <string name="boot_hud_memory">内存 %1$d MB</string>
+    <string name="boot_hud_uptime">已运行 %1$s</string>
+    <string name="boot_hud_signal">上次信号 %1$s 前</string>
+    <string name="boot_hud_signal_none">尚未有画面</string>
 </resources>

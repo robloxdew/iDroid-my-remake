@@ -21,4 +21,6 @@
     <string name="settings_lock_screen_detail">离开 iDroid 或安卓熄屏时锁定 iOS，返回时先看到 iOS 的锁屏。它没有密码，不提供保护；请依靠安卓的锁屏。</string>
     <string name="phone_immersive">沉浸模式</string>
     <string name="phone_immersive_detail">让画面填满比 21:9 更修长的屏幕（最高 22.5:9），不在上下留黑边。</string>
+    <string name="phone_boot_hud">启动时显示运行信息</string>
+    <string name="phone_boot_hud_detail">在 iOS 启动画面右上角显示本应用占用的内存、这次启动已经跑了多久，以及距上一次画面多久。默认关闭。</string>
 </resources>
