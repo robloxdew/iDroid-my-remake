@@ -399,6 +399,9 @@
     <string name="settings_bootstrap_install_message">Choose the bootstrap layout. This installs the latest Irisin release in the guest.</string>
     <string name="settings_bootstrap_install_message_tv">This installs the latest Irisin release for tvOS using the RootHide layout.</string>
     <string name="settings_bootstrap_also_owngoal">Also install OwnGoal Bootstrap</string>
+    <string name="settings_github_mirror">GitHub mirror</string>
+    <string name="settings_github_mirror_direct">GitHub (direct)</string>
+    <string name="settings_github_mirror_note">Where GitHub is slow, downloads take the same files from a mirror put before GitHub\'s own address (gh.monlor.com/https://github.com/…). A mirror serves GitHub\'s bytes, so what it answers is still checked against the size and SHA-256 the package environment names, and GitHub itself is tried where the mirror does not answer. This covers what iDroid downloads on the host: the APK the update check offers and the files the package environment fetches. The daemon\'s own download of Irisin runs inside the guest and is not covered.</string>
     <string name="settings_bootstrap_not_running_title">System not running</string>
     <string name="settings_bootstrap_not_running_message">Start iOS first and wait until it finishes booting, then try again.</string>
     <string name="settings_bootstrap_phase_preparing">Preparing bootstrap…</string>
