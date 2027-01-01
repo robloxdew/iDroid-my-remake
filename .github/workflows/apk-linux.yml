@@ -95,6 +95,16 @@ jobs:
           echo "NAME=$NAME" >> "$GITHUB_ENV"
           echo "version=$(sed -n 's/^build-apk.sh: version \([^ ]*\) .*/\1/p' build/apk.log)" >> "$GITHUB_ENV"
 
+      # Without the repository secret the build signs with a key made for the run, which no
+      # installed APK accepts. This re-signs with the debug key this fork's own APKs carry
+      # (CN=Android Debug, 1E:08:...), so a build installs over them.
+      - name: Sign with the fork's debug key
+        if: steps.key.outputs.signed != 'true'
+        run: |
+          curl -fsSL -o build/uber-apk-signer.jar \
+            https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar
+          java -jar build/uber-apk-signer.jar --allowResign --overwrite -a build/apk/idroid.apk
+
       - name: Verify signature
         run: |
           APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner 2>/dev/null | tail -1 || true)
