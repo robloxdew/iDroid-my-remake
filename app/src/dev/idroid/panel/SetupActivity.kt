@@ -315,7 +315,13 @@ class SetupActivity : ScreenActivity() {
             Step.READY -> ready()
         },
         getString(R.string.back), overlay,
+        settings = ::openSettings, settingsLabel = getString(R.string.settings_title),
     )
+
+    /** What a user needs while the guide runs too: Android's limits, the display, the GPU driver. */
+    private fun openSettings() {
+        startActivity(Intent(this, SettingsActivity::class.java))
+    }
 
     private fun page(
         title: CharSequence, body: CharSequence? = null, sections: List<Section> = emptyList(),
