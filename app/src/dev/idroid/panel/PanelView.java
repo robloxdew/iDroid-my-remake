@@ -300,6 +300,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     private int cursorX, cursorY, cursorW, cursorH, cursorPanelW, cursorPanelH;  // guarded by lock
     private boolean cursorVisible;  // guarded by lock
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint barPaint = new Paint(Paint.ANTI_ALIAS_FLAG);  // the boot progress, under the splash
     private final SharedPreferences macTouchPrefs;
     private final SharedPreferences.OnSharedPreferenceChangeListener macTouchChanged = (prefs, key) -> {
         if (MacTouchMode.changed(key)) refreshMacTouchMode();
@@ -1483,7 +1484,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
                                         c.drawBitmap(cursorBitmap, null, dst, bitmapPaint);
                                     }
                                 }
-                                if (splashStart != 0) drawSplash(c, splashTime(now), frame != null ? 1 - shown : 1);
+                                if (splashStart != 0) drawSplash(c, splashTime(now), frame != null ? 1 - shown : 1, now);
                             }
                             c.restore();
                             cleared = !failed && frame == null && splashStart == 0;
@@ -1806,8 +1807,9 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         synchronized (lock) {
             long now = SystemClock.uptimeMillis();
             boolean up = up(now);
-            moving = (surfaceReady || externalHolder != null) && (splashStart == 0 ? !up && !bootShown
-                    : splashFade != 0 || up || now - splashStart < (long) (BootAnimation.INTRO * 1000));
+            // The splash repeats until iOS is there, so its own end is not what stops the frames:
+            // only the fade into iOS does, or a panel that is gone.
+            moving = (surfaceReady || externalHolder != null) && (splashStart == 0 ? !up && !bootShown : true);
         }
         if (moving && !ticking) {
             ticking = true;
@@ -1815,9 +1817,9 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         }
     }
 
-    /** How far into its story the animation is at `now`, in seconds: it holds still at the end. Holds lock. */
+    /** How far into its story the animation is at `now`, in seconds: it repeats until iOS is there. Holds lock. */
     private float splashTime(long now) {
-        return Math.min(BootAnimation.INTRO, (now - splashStart) / 1000f);
+        return (now - splashStart) / 1000f;
     }
 
     /**
@@ -1882,8 +1884,11 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         return splashFade == 0 ? 0 : Math.min(1, (float) (now - splashFade) / SPLASH_FADE_MS);
     }
 
-    /** The animation `t` seconds in, over the panel; under it, once its story is told, the status. */
-    private void drawSplash(Canvas c, float t, float opacity) {
+    /**
+     * The animation `t` seconds in, over the panel; under it, once its story is told, where the
+     * start has got to - the step it is at and how much of the way - then what the boot says.
+     */
+    private void drawSplash(Canvas c, float t, float opacity, long now) {
         int saved = opacity < 1 ? c.saveLayerAlpha(screen, (int) (255 * opacity)) : c.save();
         c.drawColor(Color.BLACK);
         float scale = Math.min(screen.width(), screen.height());
@@ -1892,26 +1897,48 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         animation.draw(c, screen.centerX(), cy, unit, t);
         float told = Math.max(0, Math.min(1, (t - BootAnimation.INTRO + 0.6f) / 0.6f));
         if (told > 0) {
-            float y = cy + BootAnimation.BOTTOM * unit + scale * 0.14f;
-            textPaint.setAlpha((int) (200 * told));
-            textPaint.setTextSize(scale * 0.045f);
-            c.drawText(status, screen.centerX(), y, textPaint);
+            android.content.Context context = getContext();
+            BootProgress progress = BootProgress.of(connected, ready, bootShown, up(now),
+                    Math.max(0, now - downSince), connectedAt == 0 ? 0 : Math.max(0, now - connectedAt));
+            String step = context.getString(R.string.boot_step_line,
+                    progress.step, progress.steps, context.getString(progress.name), progress.percent);
+
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            float y = cy + BootAnimation.BOTTOM * unit + scale * 0.095f;
+            textPaint.setAlpha((int) (215 * told));
+            textPaint.setTextSize(scale * 0.038f);
+            c.drawText(step, screen.centerX(), y, textPaint);
+
+            // The bar under it: the part of the way that is behind, in the app's blue.
+            float w = screen.width() * 0.5f, h = Math.max(2f, scale * 0.008f), top = y + scale * 0.032f;
+            float left = screen.centerX() - w / 2, right = left + w * (progress.percent / 100f);
+            barPaint.setColor(0xFFFFFFFF);
+            barPaint.setAlpha((int) (40 * told));
+            c.drawRoundRect(left, top, left + w, top + h, h / 2, h / 2, barPaint);
+            barPaint.setColor(0xFF3F8EF7);
+            barPaint.setAlpha((int) (235 * told));
+            c.drawRoundRect(left, top, Math.max(right, left + h), top + h, h / 2, h / 2, barPaint);
+
+            float said = top + h + scale * 0.05f;
+            textPaint.setAlpha((int) (185 * told));
+            textPaint.setTextSize(scale * 0.04f);
+            c.drawText(status, screen.centerX(), said, textPaint);
             textPaint.setTextSize(scale * 0.03f);
             // The detail is a line of the log: a boot's failure can be longer than the panel is
             // wide, and its start - the process and its signal - is what is looked for. Two
             // lines, the second cut short, rather than one that loses both ends.
             float room = screen.width() * 0.92f;
-            String said = statusDetail;  // one read: a boot's word can land meanwhile
+            String detailText = statusDetail;  // one read: a boot's word can land meanwhile
             android.text.TextPaint line = new android.text.TextPaint(textPaint);
             line.setTextAlign(Paint.Align.LEFT);
             android.text.StaticLayout detail = android.text.StaticLayout.Builder
-                    .obtain(said, 0, said.length(), line, (int) room)
+                    .obtain(detailText, 0, detailText.length(), line, (int) room)
                     .setAlignment(android.text.Layout.Alignment.ALIGN_CENTER)
                     .setMaxLines(2)
                     .setEllipsize(android.text.TextUtils.TruncateAt.END)
                     .build();
             c.save();
-            c.translate(screen.centerX() - room / 2, y + scale * 0.07f - line.getTextSize());
+            c.translate(screen.centerX() - room / 2, said + scale * 0.045f - line.getTextSize());
             detail.draw(c);
             c.restore();
         }

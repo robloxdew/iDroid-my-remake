@@ -279,12 +279,22 @@ public class MainActivity extends Activity {
         return visible == null ? null : visible.get();
     }
 
-    /** Closes this task when Settings shuts down all instances. */
+    /**
+     * Back to the app's home page, which is where the app opens now: an end of the system, and
+     * Settings shutting down all instances, leave it there rather than out of the app.
+     */
+    static void toHome(android.app.Activity a) {
+        a.startActivity(HomeActivity.intent(a));
+        if (a instanceof MainActivity) ((MainActivity) a).finishAndRemoveTask();
+        else a.finish();
+    }
+
+    /** Closes this task when Settings shuts down all instances: the home page takes its place. */
     static void closeTask() {
         MainActivity a = visible == null ? null : visible.get();
         if (a == null) return;
         a.runOnUiThread(() -> {
-            if (!a.isFinishing() && !a.isDestroyed()) a.finishAndRemoveTask();
+            if (!a.isFinishing() && !a.isDestroyed()) toHome(a);
         });
     }
 
@@ -497,7 +507,9 @@ public class MainActivity extends Activity {
             @Override
             public void onEnd(boolean restart) {
                 if (!restart) {
-                    runOnUiThread(MainActivity.this::finishAndRemoveTask);
+                    runOnUiThread(() -> {
+                        if (!isFinishing() && !isDestroyed()) toHome(MainActivity.this);
+                    });
                     return;
                 }
                 if (mac) ExternalDisplay.setLaunchDisplayId(ExternalDisplay.activityDisplayId(MainActivity.this));

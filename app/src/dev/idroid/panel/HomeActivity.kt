@@ -25,6 +25,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -33,11 +35,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import dev.idroid.panel.ui.IconTile
 import dev.idroid.panel.ui.LocalPalette
 import dev.idroid.panel.ui.Palette
@@ -62,12 +66,18 @@ class HomeActivity : ScreenActivity() {
     }
 
     private var tab by mutableIntStateOf(Tab.HOME.ordinal)
+    /** The opening is playing over the page: the Apple logo, a drop onto it, and the logo wrapped. */
+    private var splash by mutableStateOf(false)
     /** A start of another system is under way: the second tap on a row waits for it. */
     private var switching by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         tab = savedInstanceState?.getInt("tab") ?: Tab.HOME.ordinal
+        // Once an opening: a rotation, or the way back from a system that ended, is the page alone.
+        val skip = intent.getBooleanExtra(SKIP_INTRO, false) || introShown
+        introShown = true
+        splash = !skip && savedInstanceState == null
     }
 
     override fun onSaveInstanceState(out: android.os.Bundle) {
@@ -86,8 +96,9 @@ class HomeActivity : ScreenActivity() {
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         Screen(
             behind = {
+                val shown by animateFloatAsState(if (splash) 0f else 1f, tween(360), label = "home")
                 Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).sides().padding(
+                    Modifier.fillMaxSize().alpha(shown).verticalScroll(rememberScrollState()).sides().padding(
                         top = insets.calculateTopPadding() + 14.dp,
                         bottom = insets.calculateBottomPadding() + 92.dp,
                     ),
@@ -101,6 +112,7 @@ class HomeActivity : ScreenActivity() {
                     Modifier.align(Alignment.BottomCenter)
                         .padding(bottom = insets.calculateBottomPadding() + 14.dp).sides(),
                 )
+                if (splash) Opening()
             },
         )
     }
@@ -111,6 +123,7 @@ class HomeActivity : ScreenActivity() {
     private fun HomeTab() {
         val palette = LocalPalette.current
         val device = Device.current(this)
+        Mark(112.dp)
         Header(getString(R.string.home_title), getString(R.string.home_subtitle))
         SectionLabel(getString(R.string.home_systems))
         Card {
@@ -241,6 +254,33 @@ class HomeActivity : ScreenActivity() {
     private fun version(): String = runCatching {
         packageManager.getPackageInfo(packageName, 0).versionName
     }.getOrNull() ?: ""
+
+    // ---- the opening, and the mark the page shows ----
+
+    /** The app's opening over the page: [BootAnimation]'s story, told once. */
+    @Composable
+    private fun Opening() = AndroidView(
+        factory = { context -> SplashView(context, false).also { view -> view.play { splash = false } } },
+        modifier = Modifier.fillMaxSize(),
+    )
+
+    /** The same picture held still: the Apple logo wrapped in the app's tile. */
+    @Composable
+    private fun Mark(size: androidx.compose.ui.unit.Dp) = Box(Modifier.fillMaxWidth(), Alignment.Center) {
+        AndroidView(factory = { context -> SplashView(context, true) }, modifier = Modifier.size(size))
+    }
+
+    /** How the rest of the app opens this page, and how an end of a system comes back to it. */
+    companion object {
+        /** An opening was shown in this process: a page opened again is not the app's start. */
+        private var introShown = false
+        private const val SKIP_INTRO = "skip_intro"
+
+        fun intent(context: android.content.Context): Intent = Intent(context, HomeActivity::class.java)
+            // A task of its own (AndroidManifest.xml): the system's task can be removed under it.
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .putExtra(SKIP_INTRO, true)
+    }
 
     // ---- the parts of the two pages ----
 

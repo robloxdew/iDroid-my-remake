@@ -9,128 +9,179 @@ import android.graphics.Path;
 import android.graphics.Shader;
 
 /**
- * What the panel shows while iOS is not there yet, and what this project is: the app icon,
- * with a dew drop on it. The icon fades in, a drop falls onto it, splashes, and sinks into
- * it until it stands on the icon as its picture, where it stays. The app's icon is the last
- * frame of this; tools/gen_logo.py draws the same picture for the web.
+ * What this project is, in one story: the Apple logo, a dew drop falling onto it, and the logo
+ * wrapped in the app's blue tile. The same story opens the app (HomeActivity), the panel tells it
+ * again and again while iOS boots (PanelView), and the last frame of it is the mark the home page
+ * shows above everything.
  *
  * The picture is a function of the time alone and is drawn in its own units: the canvas is
- * WIDTH wide, the origin at the middle of the picture, y grows downwards.
+ * [WIDTH] wide, the origin at the middle of the picture, y grows downwards. A cycle starts from
+ * black, tells the story and goes back to black, so that [PanelView] can loop it.
  */
 final class BootAnimation {
-    /** Seconds after which the story has been told; from then on the picture only idles. */
-    static final float INTRO = 3.4f;
+    /** Seconds after which the story has been told. */
+    static final float INTRO = 2.6f;
+    /** Seconds of one cycle: the story, a moment holding still, and the fade back to black. */
+    static final float CYCLE = 3.0f;
     /** How wide the picture is and how far it reaches above and below the origin. */
     static final float WIDTH = 232, TOP = -150, BOTTOM = 74;
+    /** Where the story is when it holds still: the wrapped logo, for a page that shows it. */
+    static final float STILL = 2.45f;
 
-    private static final int LIGHT = 0xFF5AB0FF, DEEP = 0xFF0B47C4, WHITE = 0xFFEAF4FF;
+    private static final int LIGHT = 0xFF5AB0FF, DEEP = 0xFF0B47C4, WHITE = 0xFFF2F8FF;
 
-    // The icon: a rounded square, 136 wide, its middle here, with the drop standing in it.
-    private static final float TILE_HALF = 68, TILE_CORNER = 30, TILE_Y = -38;
-    private static final float GLYPH_SCALE = 0.42f, GLYPH_Y = 2;
-    // The drop's outline around its own origin: tip up at -104, round below with radius 44,
-    // so a translate of the group puts its foot on the line it lands on.
-    private static final float DROP_R = 44, DROP_TIP = -104;
+    // The tile the logo ends in, and the logo inside it.
+    static final float TILE_HALF = 64, TILE_CORNER = 29, TILE_Y = -2;
+    private static final float WRAPPED = 0.60f;   // the logo, once the tile has wrapped it
+    private static final float APPLE_TOP = -52;   // where the drop lands, in the logo's own units
 
-    // The story, in seconds.
-    private static final float ICON_IN = 0.45f;                       // the icon has faded in
-    private static final float FALL = 0.55f, LAND = 1.15f;            // a drop falls onto it
-    private static final float LAND_END = LAND + 0.12f;               // it is flat, then round again
-    private static final float SPLASH = 1.2f, SPLASHED = 1.75f;       // the water it throws up
-    private static final float RIPPLE = 1.25f, RIPPLED = 1.95f;       // the ring across the icon
-    private static final float SINK = 1.3f, SUNK = 2.05f;             // it goes in
-    private static final float DROP_FROM = -330;                      // where its foot starts
-    private static final float BREATH = 2.6f;                         // while it waits it glows and dims
+    // The story, in seconds of a cycle.
+    private static final float APPEAR = 0.5f;
+    private static final float FALL = 0.5f, LAND = 1.22f;
+    private static final float SPLASH = 1.24f, SPLASHED = 1.72f;
+    private static final float RIPPLE = 1.24f, RIPPLED = 1.86f;
+    private static final float WRAP = 1.72f, WRAPPED_AT = 2.4f;
+    private static final float HOLD = 2.45f, GONE = 3.0f;
+    private static final float DROP_FROM = -330;  // where the drop's foot starts
 
     private final Paint tilePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint stroke = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Path drop = new Path();
+    private final Path apple = new Path();
+    private final Path leaf = new Path();
 
     BootAnimation() {
         // The drop: from the tip, down its right side into the circle, round the bottom and
         // back up its left side.
-        drop.moveTo(0, DROP_TIP);
-        drop.cubicTo(7, -66, DROP_R, -18, DROP_R, 0);
-        drop.cubicTo(DROP_R, DROP_R * 0.5523f, DROP_R * 0.5523f, DROP_R, 0, DROP_R);
-        drop.cubicTo(-DROP_R * 0.5523f, DROP_R, -DROP_R, DROP_R * 0.5523f, -DROP_R, 0);
-        drop.cubicTo(-DROP_R, -18, -7, -66, 0, DROP_TIP);
+        float r = 44, tip = -104;
+        drop.moveTo(0, tip);
+        drop.cubicTo(7, -66, r, -18, r, 0);
+        drop.cubicTo(r, r * 0.5523f, r * 0.5523f, r, 0, r);
+        drop.cubicTo(-r * 0.5523f, r, -r, r * 0.5523f, -r, 0);
+        drop.cubicTo(-r, -18, -7, -66, 0, tip);
         drop.close();
+
+        // The logo: two lobes and a round bottom, with a bite taken out of its right side.
+        Path body = new Path();
+        body.moveTo(0, -34);
+        body.cubicTo(-10, -54, -36, -54, -44, -30);
+        body.cubicTo(-50, -10, -46, 16, -31, 36);
+        body.cubicTo(-22, 48, -12, 56, 0, 56);
+        body.cubicTo(12, 56, 22, 48, 31, 36);
+        body.cubicTo(46, 16, 50, -10, 44, -30);
+        body.cubicTo(36, -54, 10, -54, 0, -34);
+        body.close();
+        Path bite = new Path();
+        bite.addCircle(46, -8, 28, Path.Direction.CW);
+        apple.op(body, bite, Path.Op.DIFFERENCE);
+
+        // The leaf above it, leaning right.
+        leaf.moveTo(1, -40);
+        leaf.cubicTo(8, -62, 30, -70, 36, -60);
+        leaf.cubicTo(31, -44, 13, -40, 1, -40);
+        leaf.close();
 
         tilePaint.setShader(new LinearGradient(0, TILE_Y - TILE_HALF, 0, TILE_Y + TILE_HALF,
                 LIGHT, DEEP, Shader.TileMode.CLAMP));
         stroke.setStyle(Paint.Style.STROKE);
         stroke.setStrokeCap(Paint.Cap.ROUND);
-        stroke.setStrokeWidth(3);
+        stroke.setStrokeWidth(2.4f);
     }
 
-    /** Draws the picture at `t` seconds, its origin at (cx, cy), `unit` pixels to a unit. */
+    /** Draws the story at `t` seconds, its origin at (cx, cy), `unit` pixels to a unit. */
     void draw(Canvas c, float cx, float cy, float unit, float t) {
+        float u = t % CYCLE;
+        if (u < 0) u += CYCLE;
+        drawAt(c, cx, cy, unit, u, 1f);
+    }
+
+    /** Draws the story held still where it ends: the logo wrapped in its tile. */
+    void drawStill(Canvas c, float cx, float cy, float unit) {
+        drawAt(c, cx, cy, unit, STILL, 1f);
+    }
+
+    /**
+     * The picture `u` seconds into a cycle. [scaled] multiplies every size, for a page that shows
+     * it small; the text a panel draws under it is not scaled (PanelView).
+     */
+    private void drawAt(Canvas c, float cx, float cy, float unit, float u, float scaled) {
+        float appear = cubicOut(seg(u, 0, APPEAR));
+        float gone = smooth(seg(u, HOLD, GONE));
+        int alpha = (int) (255 * appear * (1 - gone));
+        if (alpha <= 0) return;
+
+        // The tile: from nothing to the whole icon as the logo is wrapped.
+        float wrap = backOut(seg(u, WRAP, WRAPPED_AT));
+        float inside = lerp(1, WRAPPED, smooth(seg(u, WRAP, WRAPPED_AT)));
+        float breathe = 1 + 0.012f * (float) Math.sin(TAU * (u - WRAPPED_AT) / 1.6f);
+
         c.save();
         c.translate(cx, cy);
-        c.scale(unit, unit);
+        c.scale(unit * scaled, unit * scaled);
 
-        float top = TILE_Y - TILE_HALF;
-        float in = cubicOut(seg(t, 0, ICON_IN));
-        float gulp = ring(t - SUNK, 8, 18);   // the icon sags a little as the drop goes in
-        int alpha = (int) (255 * in);
+        if (wrap > 0) {
+            c.save();
+            float s = lerp(0.14f, 1, wrap) * breathe;
+            c.scale(s, s, 0, TILE_Y);
+            tilePaint.setAlpha((int) (alpha * Math.min(1, wrap * 2)));
+            c.drawRoundRect(-TILE_HALF, TILE_Y - TILE_HALF, TILE_HALF, TILE_Y + TILE_HALF,
+                    TILE_CORNER, TILE_CORNER, tilePaint);
+            // A rim of light round it, as on the app's icon.
+            stroke.setColor(WHITE);
+            stroke.setAlpha((int) (alpha * 0.22f * Math.min(1, wrap * 2)));
+            c.drawRoundRect(-TILE_HALF + 1.5f, TILE_Y - TILE_HALF + 1.5f, TILE_HALF - 1.5f,
+                    TILE_Y + TILE_HALF - 1.5f, TILE_CORNER - 1, TILE_CORNER - 1, stroke);
+            c.restore();
+        }
 
+        // The logo itself: white on black while it is alone, white on the tile once wrapped.
+        float pop = 0.9f + 0.1f * appear;
         c.save();
-        float grow = 0.94f + 0.06f * in;
-        c.scale(grow * (1 + 0.03f * gulp), grow * (1 - 0.05f * gulp), 0, TILE_Y + TILE_HALF);
-        tilePaint.setAlpha(alpha);
-        c.drawRoundRect(-TILE_HALF, top, TILE_HALF, TILE_Y + TILE_HALF, TILE_CORNER, TILE_CORNER, tilePaint);
-
-        // The drop on the icon: what the falling one becomes.
-        float pop = lerp(0.86f, 1, backOut(seg(t, SINK, SUNK)));
-        float breath = t < INTRO ? 0 : 0.5f - 0.5f * cos(TAU * (t - INTRO) / BREATH);
-        c.save();
-        c.translate(0, TILE_Y + GLYPH_Y);
-        c.scale(GLYPH_SCALE * pop, GLYPH_SCALE * pop);
+        c.scale(pop * inside, pop * inside, 0, TILE_Y);
         fill.setColor(WHITE);
-        fill.setAlpha((int) (alpha * smooth(seg(t, SINK, SUNK)) * (1 - 0.16f * breath)));
-        c.drawPath(drop, fill);
+        fill.setAlpha(alpha);
+        c.drawPath(apple, fill);
+        c.drawPath(leaf, fill);
         c.restore();
 
-        drawRipple(c, t, top);
-        c.restore();
-
-        drawSplash(c, t, top, alpha);
-        drawFalling(c, t, top, alpha);
+        drawRipple(c, u, alpha);
+        drawSplash(c, u, alpha);
+        drawFalling(c, u, alpha, inside);
         c.restore();
     }
 
-    /** The ring that runs across the icon where the drop lands. */
-    private void drawRipple(Canvas c, float t, float top) {
-        if (t < RIPPLE || t > RIPPLED) return;
-        float u = seg(t, RIPPLE, RIPPLED), r = lerp(8, 132, cubicOut(u));
+    /** The ring that runs out from where the drop lands. */
+    private void drawRipple(Canvas c, float u, int alpha) {
+        if (u < RIPPLE || u > RIPPLED) return;
+        float p = seg(u, RIPPLE, RIPPLED), r = lerp(10, 120, cubicOut(p));
         stroke.setColor(WHITE);
-        stroke.setAlpha((int) (200 * (1 - u) * (1 - u)));
-        c.drawOval(-r, top - r * 0.26f, r, top + r * 0.26f, stroke);
+        stroke.setAlpha((int) (alpha * 0.7f * (1 - p) * (1 - p)));
+        c.drawOval(-r, APPLE_TOP - r * 0.3f, r, APPLE_TOP + r * 0.3f, stroke);
     }
 
-    /** The few drops the fall throws up, out and down again. */
-    private void drawSplash(Canvas c, float t, float top, int alpha) {
-        if (t < SPLASH || t > SPLASHED) return;
-        float u = seg(t, SPLASH, SPLASHED);
-        float[][] flung = {{-62, -44, 6}, {58, -50, 5}, {-34, -76, 4}, {36, -84, 4}, {0, -96, 3}};
+    /** The few drops the landing throws up, out and down again. */
+    private void drawSplash(Canvas c, float u, int alpha) {
+        if (u < SPLASH || u > SPLASHED) return;
+        float p = seg(u, SPLASH, SPLASHED);
+        float[][] flung = {{-58, -46, 6}, {54, -52, 5}, {-32, -78, 4}, {34, -86, 4}, {0, -98, 3}};
         fill.setColor(WHITE);
         for (float[] one : flung) {
-            fill.setAlpha((int) (alpha * (1 - u) * 0.8f));
-            c.drawCircle(one[0] * backOut(u), top + one[1] * (1 - u) * 0.9f + 70 * u * u, one[2], fill);
+            fill.setAlpha((int) (alpha * (1 - p) * 0.8f));
+            c.drawCircle(one[0] * backOut(p), APPLE_TOP + one[1] * (1 - p) * 0.9f + 70 * p * p, one[2], fill);
         }
     }
 
-    /** The drop on its way down, flattening as it lands and thinning as it goes in. */
-    private void drawFalling(Canvas c, float t, float top, int alpha) {
-        if (t < FALL || t > SUNK) return;
-        float fall = seg(t, FALL, LAND);
-        float sy = lerp(1, 0.5f, smooth(seg(t, LAND, LAND_END)));
+    /** The drop on its way down, flattening where it lands and thinning as it goes in. */
+    private void drawFalling(Canvas c, float u, int alpha, float inside) {
+        if (u < FALL || u > RIPPLE + 0.16f) return;
+        float fall = seg(u, FALL, LAND);
+        float sy = lerp(1, 0.5f, smooth(seg(u, LAND, LAND + 0.12f)));
         fill.setColor(WHITE);
-        fill.setAlpha((int) (alpha * 0.95f * (1 - smooth(seg(t, SINK, SUNK)))));
+        fill.setAlpha((int) (alpha * 0.95f * (1 - smooth(seg(u, RIPPLE, RIPPLE + 0.16f)))));
         c.save();
-        c.translate(0, lerp(DROP_FROM, top, fall * fall));   // it falls faster and faster
-        c.scale(2 - sy, sy);
+        c.translate(0, lerp(DROP_FROM, APPLE_TOP, fall * fall));   // it falls faster and faster
+        c.scale(inside * (2 - sy), inside * sy);
         c.drawPath(drop, fill);
         c.restore();
     }
@@ -138,10 +189,6 @@ final class BootAnimation {
     // ---- arithmetic ----
 
     private static final float TAU = (float) (2 * Math.PI);
-
-    private static float cos(float a) {
-        return (float) Math.cos(a);
-    }
 
     private static float lerp(float a, float b, float u) {
         return a + (b - a) * u;
@@ -164,10 +211,5 @@ final class BootAnimation {
     private static float backOut(float u) {
         float v = u - 1;
         return 1 + v * v * (2.7f * v + 1.7f);
-    }
-
-    /** What is left, `dt` seconds after a knock, of the swing it set off: 1 at first, dying away. */
-    private static float ring(float dt, float damping, float speed) {
-        return dt < 0 || dt > 0.8f ? 0 : (float) Math.exp(-damping * dt) * cos(speed * dt);
     }
 }
