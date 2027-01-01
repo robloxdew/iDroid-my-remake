@@ -1,330 +1,169 @@
 <p align="center">
-  <img src="assets/idroid-logo.svg" alt="iDroid" width="96" height="96">
+  <img src="assets/idroid-logo.svg" alt="iDroid my remake" width="96" height="96">
 </p>
 
-<h1 align="center">iDroid · 个人修改版</h1>
+<h1 align="center">iDroid · 个人修改版（my remake）</h1>
 
 <p align="center">
-  iDroid 的个人修改版（<code>iDroid-my-remake</code>）：在原版基础上放宽设备限制、重画图标与启动动画。<br>
-  A personal remix of <a href="https://github.com/tiann/iDroid">tiann/iDroid</a>.<br>
-  Run unmodified iOS natively on Android, inside an ordinary app.<br>
-  Or iPadOS, macOS, watchOS, tvOS.<br>
-  No flashing. No root. No CPU emulation.
+  <b>非官方</b>的个人改版，fork 自 <a href="https://github.com/tiann/iDroid">tiann/iDroid</a>。<br>
+  放宽内核检查 · 重画图标与启动动画 · 软件包环境可走 GitHub 镜像 · 自带 Linux 手动出包工作流<br>
+  <sub>An unofficial personal remix: older kernels pass, new icon and boot animation, a GitHub mirror in the package environment, and a Linux-only APK workflow.</sub>
 </p>
 
 <p align="center">
-  <a href="https://idroid.run/">Website</a> ·
+  <a href="https://idroid.run/">上游官网</a> ·
   <a href="https://github.com/tiann/iDroid/releases/latest">上游 APK</a> ·
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Demo Video</a> ·
-  <a href="KNOWN-ISSUES.md">Known Issues</a> ·
+  <a href="docs/building.md">构建说明</a> ·
+  <a href="KNOWN-ISSUES.md">已知问题</a> ·
   <a href="https://github.com/tiann/iDroid/discussions">上游 Discussions</a>
 </p>
 
 ---
 
-iDroid runs an unmodified iOS system on Android — up to the Home Screen and apps — natively
-on your phone's arm64 CPU, inside an ordinary app, without root or flashing. There is no CPU
-emulation and no hypervisor: a small program, `ikernel`, stands in for Apple's XNU kernel.
-Apple's other systems are built on the same kernel, so iDroid runs them too: see
-[Supported systems](#supported-systems).
+## 这是什么
 
-> **Work in progress.** Expect rough edges and missing features. iDroid contains no Apple
-> software: the app downloads the firmware directly from Apple's servers onto your device.
+iDroid 在 Android 手机上**原生**跑一份未修改的 iOS 系统（也支持 iPadOS、watchOS、tvOS、
+visionOS、macOS 的客体系统）：不是模拟器，不做 CPU 模拟，也没有 hypervisor，而是用一个叫
+`ikernel` 的小程序代替苹果的 XNU 内核，直接在你的 arm64 CPU 上运行。不用刷机、不用 root。
+iDroid 本身不含任何苹果软件，固件由 App 直接从苹果服务器下载到你的设备上。
+
+这个仓库是上面那个项目的**个人修改版**：由本仓库维护者自行改动，**与上游作者和项目无关**，
+不代表上游的意见，也不被上游支持。上游的文档、架构与绝大部分代码仍然是原作者的成果。
+
+> **仍在开发中。** 上游本身的定位就是「有毛边、有缺失功能」，这个改版不会让它更稳。
 
 ## 这个版本改了什么
 
-这是 iDroid 的**非官方个人修改版**，由本仓库维护者自行改动，与上游作者、项目无关，也不代表
-上游的意见。相对 [`tiann/iDroid`](https://github.com/tiann/iDroid) 目前有这些改动：
+相对 [`tiann/iDroid`](https://github.com/tiann/iDroid) 当前的 `main`：
 
-- **放宽内核检查**：原版要求 Linux 4.19 及以上（带指针认证的 CPU 要求 5.13 及以上），不满足时
-  设置向导会直接拦住。这个版本跳过这道检查，**Linux 4.14 这类老内核的机器也能进入设置、下载
-  固件并尝试启动 iOS**（`Setup.SKIP_KERNEL_GATE`）。
-- **新的图标与启动动画**：启动时不再是从前的安卓机器人吞苹果，而是一滴露水落到蓝色图标上、
-  溅开、再沉进图标里，停住的那一帧就是桌面图标（`tools/gen_logo.py` 生成，
-  `app/src/dev/idroid/panel/BootAnimation.java` 逐帧绘制）。
-- 后续的下载加速、汉化、界面调整等改动都会记在这一节里。
+### 1. 放宽内核检查（对老内核更宽容）
 
-> ⚠️ 放宽内核要求只是让它"进得去、能试"，**不代表一定能跑起来**。老内核上很容易在启动阶段
-> 崩溃、黑屏或反复重启，GPU 不被支持时会退回 CPU 渲染，速度很慢、帧率很低。能不能用请自己实
-> 测：遇到问题先看 [KNOWN-ISSUES.md](KNOWN-ISSUES.md)，**请不要拿这个修改版的问题去给上游报
-> bug**。
->
-> 本仓库**不提供预编译 APK**，构建方式见 [docs/building.md](docs/building.md)
-> （`scripts/build-apk.sh`）；也可以用你自己的 GitHub Actions 出包。
+原版在设置向导里检查宿主内核：一般要求 Linux **4.19+**，带指针认证（PAuth）的 CPU 要求
+**5.13+**，不满足就直接拦住，进不了下一步。这个版本把这道门改成可跳过
+（`app/src/dev/idroid/panel/Setup.java` 的 `SKIP_KERNEL_GATE`）：**4.14 这类老内核的机器也能
+进入设置、下载固件、开始引导**。
 
-## Demo
+代价要说清楚：
 
-<p align="center">
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">
-    <img src="https://img.youtube.com/vi/Af5EwiU-crM/maxresdefault.jpg" alt="iOS 27.2 running on Android in an ordinary app" width="600">
-  </a>
-</p>
+- 内核旧意味着部分系统调用、`io_uring`、PAuth 相关行为可能缺失或不同，**越往后越可能崩**，
+  卡在引导、黑屏、反复重启都属正常现象；
+- 真出问题时，把 `SKIP_KERNEL_GATE` 改回 `false` 重新构建，或换一台内核更新的机器；
+- 内核版本只是门槛之一，GPU 是否被支持请照旧看 [KNOWN-ISSUES.md](KNOWN-ISSUES.md)。
 
-<p align="center">
-  <a href="https://youtube.com/shorts/Af5EwiU-crM">Watch on YouTube Shorts: iOS 27.2 running on Android in an ordinary app</a>
-  · Interactive preview at <a href="https://idroid.run/">idroid.run</a>
-</p>
+### 2. 新图标与启动动画
 
-## Supported systems
+- 应用图标换成「一滴露珠落在应用图标上」（矢量图，自适应图标的前景与单色层都在
+  `app/res/drawable/` 里）；
+- 启动动画（`BootAnimation.java`）改成同一段故事：露珠下落 → 砸扁 → 溅起水珠 → 涟漪 → 沉入图标，
+  循环 3.4 秒；
+- 两者由 `tools/gen_logo.py` 一处生成（`assets/idroid-logo.svg`、`assets/idroid-boot.svg` 与两套
+  vector drawable 同源），`scripts/test_gen_logo.py` 校验产物与仓库文件逐字节一致。
 
-| System | Device | Status | Download | Free storage |
-| --- | --- | --- | --- | --- |
-| **iOS 27.2.1** | iPhone 14 | Default, the most complete | 11 GB | 50 GB |
-| **iPadOS 27.2.1** | iPad mini (6th generation) | Supported | 10.5 GB | 50 GB |
-| **macOS 27.2.1** | MacBook Air (M1) | Experimental | 14 GB | 65 GB |
-| **watchOS 27.2** | Apple Watch Series 9 | Experimental | 5 GB | 24 GB |
-| **tvOS 27.3** ([guide](docs/tvos.md)) | Apple TV 4K | Experimental | 5 GB | 26 GB |
-| **HomeView Software 27.3** ([guide](docs/homeview.md)) | Apple HomeView | Experimental | 7.4 GB | 29 GB |
-| **visionOS 27.2.1** ([guide](docs/visionos.md)) | Apple Vision Pro | Experimental, single display | 12.3 GB | 45 GB |
+### 3. 设置 → 设备 → 软件包环境：GitHub 镜像站
 
-Choose one on the welcome screen, and add others later in **Settings → Device**. The app
-downloads and prepares each of them on the phone. They are installed side by side, each with
-its own apps and data, and one runs at a time. In the experimental ones, some system services
-and apps do not work yet.
+国内直连 GitHub 经常卡在几 KB/s，装软件包环境时最容易失败。这个版本在
+**设置 → 设备 → 软件包环境** 里加了一行 **GitHub mirror**：
 
-## What it can do
+- 选项：`GitHub (direct)`、`gh.monlor.com`、`gh-proxy.com`；
+- 形态是「前缀」，即 `https://gh.monlor.com/` + 原始 GitHub 地址；
+- 只改写 GitHub 自己的域名（`github.com`、`api.github.com`、`codeload.github.com`、
+  `*.githubusercontent.com` 等），其它地址原样放行；
+- 镜像只是搬运工：下载下来的文件仍然按 fwprep 给出的 **大小与 SHA-256** 校验，对不上就当失败，
+  自动退回直连再试一次（`PackageDownload.https(Context, String)`）；
+- 覆盖范围：**iDroid 在宿主侧发起的下载**——更新检查给出的 APK、软件包环境下宿主抓取的文件。
+  客体里 daemon 自己去 GitHub 拉 Irisin 的那一段在客体内部，**不受这个开关影响**。
 
-This list is about iOS; the other systems share the kernel, the graphics and the network.
+### 4. 自带的 Actions 工作流
 
-- **Ordinary app, no flashing or root.** Your Android system and data stay untouched.
-  Switching away keeps iOS running in the background; force-stopping or uninstalling the app
-  shuts it down cleanly.
-- **Native speed.** iOS code runs directly on your phone's CPU with no instruction
-  translation. After initial setup, iOS boots to the Home Screen in under a minute.
-- **Hardware-accelerated graphics (up to 120 FPS).** Metal runs on your phone's GPU via
-  Vulkan at up to your screen's refresh rate. Devices without a supported GPU are not
-  supported; CPU rendering can be chosen there, and is slow.
-- **Full-screen touch, gestures, keys, and sound.** Displays edge-to-edge around camera
-  cutouts, supports iOS edge swipes (Home, Control Center) and Android volume keys, and
-  plays iOS audio through your speaker.
-- **Internet access.** iOS apps share your Android device's outbound network connection,
-  while internal listening services stay confined to loopback.
-- **Install `.ipa` apps.** Share an `.ipa` file to iDroid or open it with *"Install in
-  iOS"* to install unencrypted builds onto the Home Screen. (App Store downloads are
-  encrypted and will not run.) The same installer accepts IPA-format `.tipa` files.
-  For downloads inside iOS, install **iDroid Assistant** in Android settings
-  within iDroid, then share a file from Files to iDroid and confirm in iOS.
-  This does not provide TrollStore privileges.
-- **Browse an Android folder in Files (experimental).** Choose *Shared Android folder*
-  in iDroid settings and grant read access to one folder. In the iOS assistant, tap
-  *Connect or refresh Android folder*, then enable *iDroid* in *Files → Browse → … → Edit*.
-  Update the assistant in iDroid settings after upgrading the bundled provider.
-  Refresh from the assistant after changes. Stopping sharing blocks new reads but
-  does not erase copies already downloaded to iOS.
+- `.github/workflows/apk.yml`：上游的完整构建（Linux + 一台 macOS runner），产物最全；
+- `.github/workflows/apk-linux.yml`：**本改版新增**，在 GitHub 自己的 Linux runner 上手点一下就能出
+  APK，不需要 Mac，也不需要自托管机器。它构建 `ikernel` 与 App 本身，**不含**只有 Xcode 才能产出的
+  客体侧程序（相机、扬声器驱动、IPA 安装器、DNS 桥、Metal bundle）与 GPU 库，因此产物名带
+  `-linux-only` 后缀。想要完整包，去跑 `apk.yml` 并且有一台 Mac。
 
-## How it works
+## 怎么拿到能装的 APK
 
-Android phones and Apple's devices share the arm64 architecture, so iDroid replaces only the
-kernel. iOS is the example here; the other systems run the same way:
+本仓库**不提供预编译 APK**，也不发布签好名的安装包。两条路：
 
-- **`ikernel` plays XNU.** Every system call iOS makes is intercepted via `seccomp` and
-  answered by `ikernel` (BSD calls, Mach IPC, IOKit, and more).
-- **Real processes.** Each iOS process runs as a Linux process inside the app's sandbox,
-  sharing kernel state through shared memory.
-- **Metal on your GPU.** On supported GPUs, Metal is translated to Vulkan through
-  [reims-vgpu](https://github.com/steelbrain/reims-vgpu) and `metal2vulkan`, with CPU
-  rendering as fallback.
-- **Hardware described, not emulated.** The display, touch, volume keys, speaker, and motion
-  sensors (accelerometer, gyroscope, magnetometer, with device motion and which way up the
-  phone is held, so the screen turns with it), and the ambient light sensor (for True Tone)
-  are exposed directly to iOS as its own devices.
+1. **手动触发工作流（推荐）**：仓库 → Actions → `APK (Linux)` → `Run workflow`。跑完后在该次运行
+   页面下载 `iDroid-<短 sha>.apk`。
+2. **本地构建**：见 [docs/building.md](docs/building.md)（需要 JDK、Android SDK/NDK、以及
+   `scripts/build*.sh` 里列的依赖）。
 
-For technical details, see [docs/architecture.md](docs/architecture.md) and
-[gpu/README.md](gpu/README.md).
+关于签名，务必知道：
 
-## Requirements
+- 工作流优先用仓库 secret `ANDROID_KEYSTORE`（`build/debug.keystore` 的 base64）签名，这样新包能
+  **覆盖安装**在旧包上；
+- 没有这个 secret 时，工作流会临时生成一把密钥签名，产物**只能先卸载再安装**，且装不上任何已有
+  数据的包；
+- 自己改包、重新签名时，务必沿用**同一把**证书，否则同样要卸载重装。
 
-The in-app setup guide checks your device automatically. See
-[KNOWN-ISSUES.md](KNOWN-ISSUES.md) for current device and GPU compatibility.
+## 支持的系统（上游现状）
 
-| Requirement | Details |
+| 系统 | 参照设备 | 状态 |
+| --- | --- | --- |
+| **iOS 17.0 – iOS 27.x**（手机上已验证 27.2.1） | iPhone 系列 | 可用，仍在开发 |
+| **iPadOS** | iPad | 可用 |
+| **watchOS 27.3** | Apple Watch | 实验性 |
+| **tvOS 27.3** ([guide](docs/tvos.md)) | Apple TV 4K | 实验性 |
+| **HomeView Software 27.3** ([guide](docs/homeview.md)) | Apple HomeView | 实验性 |
+| **visionOS 27.2.1** ([guide](docs/visionos.md)) | Apple Vision Pro | 实验性，单显示器 |
+
+要求（上游口径，本改版只在「内核」这一项上放宽）：
+
+- 设备：arm64 Android 手机，Android 11 及以上；
+- 内核：**原版**要求 4.19+ / 5.13+（PAuth），**本改版可跳过**；
+- GPU：需要受支持的 GPU，否则只能走 CPU 渲染（很慢），名单见
+  [KNOWN-ISSUES.md](KNOWN-ISSUES.md#gpu)；
+- 存储与内存：固件几 GB 到十几 GB，另需空间解压。
+
+## 目录与文档
+
+| 文档 | 内容 |
 | --- | --- |
-| **Processor** | arm64 with LSE atomics |
-| **Kernel** | Linux 4.19+ without pointer authentication. With it, Linux 5.13+ or a kernel with PAC key control backported (e.g. Android 5.10 GKI). |
-| **Memory** | 6 GB RAM minimum (8 GB recommended). Devices with 4 GB or less are not supported. |
-| **Free storage** | 50 GB free for iOS (less when using a local IPSW file), 24 to 65 GB for [the other systems](#supported-systems) |
-| **GPU** | Android 11 or later and a supported GPU ([KNOWN-ISSUES.md](KNOWN-ISSUES.md#gpu)). Other devices are not supported: iOS starts there only once you choose CPU rendering, which is slow. |
-| **Firmware** | iOS 27.2.1 for iPhone 14, or [another system's](#supported-systems), downloaded from Apple's servers during setup (Apple's software, under Apple's license; complying with that license is up to you) |
+| [docs/building.md](docs/building.md) | 从源码构建、从电脑部署、宿主侧固件准备 |
+| [docs/development.md](docs/development.md) | 跑测试、`ikernel` 参数、远程面板与音频工具、调试 |
+| [docs/architecture.md](docs/architecture.md) | 系统内部结构、App 细节、仓库布局 |
+| [docs/layers.md](docs/layers.md) | 分层架构与 `docs/contracts/` 里的契约 |
+| [docs/settings-and-translations.md](docs/settings-and-translations.md) | Android 设置页布局与翻译规范 |
+| [docs/pacga.md](docs/pacga.md) | 无 PAuth 核心上把会陷入的 `pacga` 改写为桩 |
+| [docs/gpu/README.md](docs/gpu/README.md) | GPU 工程笔记与驱动 workaround |
+| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | 已知问题、设备要求、GPU 支持状态 |
 
-## Getting started
+本改版动过的文件（如果要对照上游 diff，看这几个最直接）：
 
-1. Download the latest `iDroid-*.apk` from
-   [Releases](https://github.com/tiann/iDroid/releases/latest), install it, and open it.
-   Untested builds of the latest code, made at every change, are the
-   [beta](https://github.com/tiann/iDroid/releases/tag/beta) pre-release; turn on
-   **Settings → About and updates → Beta builds** to be offered them in the app.
-2. Choose a system (iOS unless you pick another) and follow the first-run setup guide:
-   - **Check device:** checks processor, kernel, memory, storage, and GPU.
-   - **Allow processes:** lifts Android's child-process ("phantom process") limit
-     (Developer options on Android 13+, ADB on Android 12) and allows background running.
-   - **Get firmware:** downloads the required firmware (~11 GB for iOS, resumable) from
-     Apple's servers, or lets you pick a firmware file already on your phone.
-   - **Prepare:** unpacks and prepares the firmware on the phone (about two minutes).
-3. **Boot.** The first boot of iOS takes a few minutes at the Apple logo, like setting up a
-   newly restored iPhone. Later boots take under a minute and go straight to the Home Screen
-   (by default there is no lock screen, and the side button does not lock; Settings → Display and graphics → Lock Screen turns the guest's own Lock Screen on, locking iOS when you leave iDroid and waking it to the Cover Sheet when you return — swipe up to unlock, with no guest passcode, so Android's lock remains the protection). macOS starts at its login
-   window instead: sign in as `darwin` with the password `darwin`.
-4. **Add another system** (optional) in **Settings → Device**, and switch between the
-   installed ones there. Switching shuts down the one that is running.
-
-### Getting back to Android
-
-Leave iDroid the way you leave any app, with the Android home gesture or the recents button, then long press the iDroid icon on your home screen, open Settings, and scroll to the bottom of the first page. **Shut down all instances** stops the running systems, the GPU host and the background service, then closes the app, and you are back on Android. Apps and data stay where they are.
-
-The Android back button will not do it. On iPhone it sends the iOS home command, which keeps you inside.
-
-Swiping the app away is not the same thing either. iOS keeps running in the background until you shut it down, unless you turn on **Shut down iOS on swipe** under Settings, Navigation and input.
-
-If you want the space back rather than a way out, delete the system instead: Settings, Device, **Delete a system**.
-
-### External keyboards
-
-Connect a physical keyboard to Android before boot or while iOS is running. The phone
-accepts up to eight keyboards independently, including standalone keypads that
-Android identifies by their ten numeric keypad keys. To select a layout in iOS, open
-**Settings → General → Keyboard → Hardware Keyboard**. Android forwards key presses.
-iOS handles input methods and key repeat. Leaving the panel releases held keys.
-Unplugging the last keyboard removes it from iOS and restores software input.
-Android can reserve system shortcuts and some keyboards handle Fn internally. Lock lights
-can follow iOS only when Android exposes them as individually controllable lights.
-
-### External mice
-
-Connect a mouse to Android before or while iOS is running. iOS receives up to eight
-independent mice with relative movement, horizontal and vertical scrolling and up to
-eight buttons when Android delivers the extra buttons as distinct keys. Apps can
-use `GCMouse` directly. iDroid does not draw a cursor or turn clicks into touches.
-If a typing keyboard also advertises a mouse, its pointer appears only after actual
-movement, a mouse button press or scrolling. Typing alone does not capture the pointer.
-
-For the iPhone system pointer, enable **Settings → Accessibility → Touch → AssistiveTouch**
-in iOS. **Pointer Style** controls automatic hiding. **Always Show Menu** controls the
-floating menu button.
-
-### Stylus
-
-An Android stylus such as the S Pen is an Apple Pencil on the iPad, with pressure, tilt,
-hovering and the eraser. A click of the pen's button is the Pencil's double-tap (in Notes,
-for example, it switches to the eraser and back). The iPhone and the Mac take no Apple Pencil,
-so there the pen is a mouse: hovering moves the pointer, the tip taps (the Mac's left
-button), and a click of the pen's button, or the tip with the button held, is a right click. The iPhone shows its
-pointer only with AssistiveTouch on, as for a mouse.
-
-### Game controllers
-
-Connect up to four controllers to Android before boot or while iOS is running.
-Each has its own sticks, triggers, buttons, player indicator and vibration output.
-Disconnecting one releases its controls without resetting the others. Games use the
-system Game Controller framework. Controller-specific features depend on what Android
-exposes. Player lights and independent motors require support from the controller and
-Android. Nintendo player assignment stays in iOS because Android's Switch LED driver can
-block input across the entire phone. iDroid never opens a light session on these
-controllers or drives raw brightness LEDs as player indicators. Rumble needs Android
-to expose a controller vibrator. For instance, a Switch-compatible controller can
-provide motion but not vibration on a kernel built without Nintendo force feedback.
-
-A left and right Joy-Con automatically share one slot. Existing pairs stay together.
-Disconnect either half to use the other separately. With several unmatched
-halves, Android device order decides the pairs.
-
-On Android 12 or later, controllers can supply their own accelerometer and gyroscope
-and receive RGB light commands. DualShock 4 and DualSense touchpads need absolute
-Android touchpad events. Elite paddles and M1–M4 need distinct key codes. Buttons
-that firmware maps to the same codes as face buttons remain indistinguishable.
-An unambiguously matched USB controller headset can play the guest's audio. Other
-audio routes stay with Android. There is no controller microphone input, programmable
-DualSense trigger resistance, HD audio haptics or vendor configuration editor.
-
-For local builds, run `scripts/build-gamepad.sh` before `scripts/build-apk.sh` to include
-the feedback plug-in. No USB takeover or root is needed.
-
-### Running in Docker
-
-You can also run iOS with iDroid on an `arm64` Linux host (Linux 5.13+) or an Apple Silicon Mac
-(via OrbStack, Docker Desktop, or Colima) with at least 8 GB of RAM available to Docker
-(on macOS, allocate at least 8 GB to the Docker VM) and ~40 GB free disk:
-
-```sh
-docker run --rm -it \
-  --platform linux/arm64 \
-  --security-opt seccomp=unconfined \
-  -p 127.0.0.1:8080:8080 \
-  -v idroid-data:/data \
-  ghcr.io/tiann/idroid:latest
+```
+app/src/dev/idroid/panel/Setup.java            内核检查可跳过（SKIP_KERNEL_GATE）
+app/src/dev/idroid/panel/BootAnimation.java    新的启动动画
+app/src/dev/idroid/panel/GithubMirror.java     新增：GitHub 镜像前缀与候选地址
+app/src/dev/idroid/panel/PackagesPage.kt       软件包环境里的镜像选择行
+app/src/dev/idroid/panel/PackageDownload.java  宿主下载：镜像优先，失败退回直连
+app/src/dev/idroid/panel/UpdateCheck.java      更新 APK 的地址也走镜像
+app/res/drawable/ic_launcher_*.xml             新图标的矢量层
+assets/idroid-logo.svg, assets/idroid-boot.svg 图标与启动动画（由 tools/gen_logo.py 生成）
+tools/gen_logo.py, scripts/test_gen_logo.py    生成与校验
+.github/workflows/apk-linux.yml                新增：Linux 上手动出 APK
 ```
 
-The image contains no Apple firmware: on first start, it downloads the required iOS
-firmware (~11 GB) from Apple's servers into the `idroid-data` volume and prepares the
-rootfs; subsequent runs reuse that volume. Once booted, open http://127.0.0.1:8080 for the
-interactive web viewer. See [Dockerfile](Dockerfile) and
-[docker-compose.yml](docker-compose.yml) to build locally or mount optional guest
-components.
+## 遇到问题时
 
-### Troubleshooting & bug reports
+先看 [KNOWN-ISSUES.md](KNOWN-ISSUES.md)。**请不要拿这个修改版的问题去给上游报 issue 或提 PR**：
+上游没有这些改动，也复现不了。要反馈本改版的问题，请在本仓库开 issue，并附上：
 
-Read [KNOWN-ISSUES.md](KNOWN-ISSUES.md) before opening an issue. Right after the problem,
-before reopening the app (each boot overwrites the log), long-press iDroid's icon →
-**Settings** → **Feedback and diagnostics** → **Share logs**. Attach the ZIP to a
-[bug report](https://github.com/tiann/iDroid/issues/new/choose).
+- 机型、Android 版本、**内核版本**（`uname -a`）；
+- 目标系统版本、卡在哪一步（设置 / 下载 / 引导 / 进桌面）；
+- 相关 `logcat` 或 App 内的日志。
 
-## Documentation
+## 法律与许可
 
-Want to build iDroid from source, inspect how it works, or contribute?
+这个改版继承了上游的许可与商标约定，原文如下（也见 [LICENSE](LICENSE)、[TRADEMARKS.md](TRADEMARKS.md)）：
 
-| Document | Contents |
-| --- | --- |
-| [docs/building.md](docs/building.md) | Building from source, deploying from a computer, and host-side firmware setup |
-| [docs/development.md](docs/development.md) | Running tests, `ikernel` options, remote panel/audio tools, and debugging |
-| [docs/tvos.md](docs/tvos.md), [docs/homeview.md](docs/homeview.md) | Using the Apple TV and HomeView systems, and how their firmware is prepared |
-| [docs/visionos.md](docs/visionos.md) | Running visionOS on one display, requirements, and controls |
-| [docs/layers.md](docs/layers.md) | Layered architecture and the contracts in `docs/contracts/` |
-| [docs/pacga.md](docs/pacga.md) | Rewriting trapping `pacga` instructions to stubs on cores without PAuth |
-| [docs/settings-and-translations.md](docs/settings-and-translations.md) | Android Settings layout and translation guidelines |
-| [docs/architecture.md](docs/architecture.md) | System internals, Android app details, host links, and repository layout |
-| [gpu/README.md](gpu/README.md) | Hardware rendering, GPU build, tests, and frame-rate benchmarks |
-| [docs/gpu/README.md](docs/gpu/README.md) | GPU engineering notes and driver workarounds |
-| [KNOWN-ISSUES.md](KNOWN-ISSUES.md) | Known issues, device requirements, and GPU support status |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Licensing rules, DCO sign-off, and clean-room policy |
+- 代码以 **GPL-3.0-or-later** 发布；
+- 仓库里不含任何苹果软件：固件由设备自己从苹果服务器下载；使用需遵守苹果的许可协议；
+- “iDroid” 这个名称与上游图标的商标权不随代码授予，**这个改版用的是自己画的图标**，也不代表上游。
 
-## Legal
-
-iDroid is an independent project, not affiliated with or endorsed by Apple or Google.
-iOS, iPhone, iPad, iPadOS, Mac, macOS, Apple Watch, watchOS, Apple TV, tvOS,
-Apple Vision Pro and visionOS are trademarks of Apple Inc. Android is a trademark of Google LLC.
-
-This repository contains no firmware and no code of Apple's. `kernel/gen/` holds names of
-system calls and MIG routines taken from the tables in Apple's open-source XNU;
-`gpu/bundle/compat/` declares a few calls and records as those sources give them, and names
-one class of the firmware's IOGPU framework, for the link.
-
-The app's icon, its boot picture and the dew drop on it are the project's own drawings.
-
-## License
-
-Copyright (C) 2026 the iDroid authors (each commit's author, in the git history).
-
-iDroid is free software: you can redistribute it and/or modify it under the terms of the
-GNU General Public License as published by the Free Software Foundation, either version 3
-of the License, or (at your option) any later version ([LICENSE](LICENSE)). It is
-distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the
-implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. Each source file
-names its license on its first line (`SPDX-License-Identifier`).
-
-As section 7(e) of the GPL allows, the license grants no rights under trademark law to the
-name "iDroid" or to the project's picture: a changed version takes a name and an icon of its
-own ([TRADEMARKS.md](TRADEMARKS.md)).
-
-Other people's work in the repository and in the app stays under its own license:
-
-- `gpu/patches/` holds changes to `reims-vgpu` and `metal2vulkan`, which are their authors'
-  under the GNU GPL (version 2 or later) or LGPL (version 3 or later); the patches, and
-  `gpu/bundle/compat/` that the bundle's build uses, carry those licenses
-  (`GPL-2.0-or-later OR LGPL-3.0-or-later`). The app carries the two built from their
-  sources at the commits `gpu/sources.lock` pins, with these patches.
-- `tools/fwprep/aea/` is blacktop's, under the MIT license
-  ([its LICENSE](tools/fwprep/aea/LICENSE)).
-- `kernel/gen/unicode_names.inc` is data of the Unicode Character Database, under the
-  Unicode License V3 ([its text](kernel/gen/UNICODE-LICENSE.txt)).
-
-Contributions are under the license of the files they change, signed off under the
-Developer Certificate of Origin: [CONTRIBUTING.md](CONTRIBUTING.md).
+```
+iDroid — run iOS natively on Android, inside an ordinary app.
+This repository is an unofficial personal remix of https://github.com/tiann/iDroid,
+maintained by its fork owner, not by the upstream project.
+```
