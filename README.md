@@ -274,10 +274,7 @@ system calls and MIG routines taken from the tables in Apple's open-source XNU;
 `gpu/bundle/compat/` declares a few calls and records as those sources give them, and names
 one class of the firmware's IOGPU framework, for the link.
 
-The Android robot in the app's icon and boot picture is reproduced or modified from work
-created and shared by Google and used according to terms described in the
-[Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
-The apple is the project's own drawing.
+The app's icon, its boot picture and the dew drop on it are the project's own drawings.
 
 ## License
 
