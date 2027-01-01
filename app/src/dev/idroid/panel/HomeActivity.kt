@@ -276,6 +276,7 @@ class HomeActivity : ScreenActivity() {
         private var introShown = false
         private const val SKIP_INTRO = "skip_intro"
 
+        @JvmStatic
         fun intent(context: android.content.Context): Intent = Intent(context, HomeActivity::class.java)
             // A task of its own (AndroidManifest.xml): the system's task can be removed under it.
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
