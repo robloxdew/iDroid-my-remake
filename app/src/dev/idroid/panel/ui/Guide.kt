@@ -82,7 +82,11 @@ class GuidePage(
 )
 
 @Composable
-fun Guide(page: GuidePage, back: String, overlay: Overlay) {
+fun Guide(
+    page: GuidePage, back: String, overlay: Overlay,
+    /** Opening the app's settings from the guide, where the guide has a place for it. */
+    settings: (() -> Unit)? = null, settingsLabel: String = "",
+) {
     val insets = WindowInsets.safeDrawing.asPaddingValues()
     val top = insets.calculateTopPadding()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -153,6 +157,11 @@ fun Guide(page: GuidePage, back: String, overlay: Overlay) {
     }) {
         page.onBack?.let {
             Box(Modifier.padding(top = top + 4.dp).sides()) { GlassButton(Signs.Back, back, onClick = it) }
+        }
+        settings?.let {
+            Box(
+                Modifier.align(Alignment.TopEnd).padding(top = top + 4.dp).sides(),
+            ) { GlassButton(Signs.Gear, settingsLabel, onClick = it) }
         }
         Foot(page, Modifier.align(Alignment.BottomCenter).onSizeChanged { foot = it.height })
     }
