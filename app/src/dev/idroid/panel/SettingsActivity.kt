@@ -260,7 +260,7 @@ class SettingsActivity : ScreenActivity() {
     }
 
     companion object {
-        private const val EXTRA_PAGE = "page"
+        internal const val EXTRA_PAGE = "page"
         private const val EXTRA_FOCUS = "focus"
     }
 }
