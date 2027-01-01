@@ -109,8 +109,17 @@ jobs:
       - name: ikernel
         run: scripts/build.sh
 
+      # pipefail, so that the script's exit status is the step's: without it a Gradle failure came
+      # back as tee's 0, the step "passed" with no APK, and the next step failed on a missing file.
+      # The tail of the log is repeated as annotations, where the run page shows it.
       - name: APK
-        run: scripts/build-apk.sh | tee build/apk.log
+        run: |
+          set -o pipefail
+          scripts/build-apk.sh 2>&1 | tee build/apk.log || {
+            code=$?
+            tail -n 60 build/apk.log | sed 's/^/::error::/'
+            exit $code
+          }
 
       # Where a part the APK needs is built only by a Mac (apk.yml's ios job), take it from the
       # upstream release APK and add it, never replacing what this build made. The step fails if
