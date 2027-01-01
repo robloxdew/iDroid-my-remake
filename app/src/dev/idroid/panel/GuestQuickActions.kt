@@ -163,6 +163,8 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
             activity.isScreenPinned.let { on ->
                 button(R.drawable.nav_pin, if (on) R.string.nav_unpin else R.string.nav_pin, on).to(activity::toggleScreenPin)
             },
+            // 宿主剪贴板的文字，一下按钮就送到 iOS，不用去设置里找「剪贴板」。
+            button(R.drawable.nav_clip, R.string.nav_clip).to { GuestClipboard.sendToGuest(activity) },
         )
 
         /** What leaves the system, beside its restart. */

@@ -63,6 +63,16 @@ final class GuestClipboard {
         }).show();
     }
 
+    /** The quick actions panel's paste button: one tap sends the Android clipboard to iOS. */
+    static void sendToGuest(MainActivity a) {
+        if (busy) return;
+        busy = true;
+        // The panel has just closed, so this window may not hold the clipboard's focus yet;
+        // reading it waits for that focus instead of finding an empty clipboard.
+        whenFocused(panel -> transfer(panel, true, Device.current(panel)));
+        if (a.hasWindowFocus()) onPanelFocus(a);
+    }
+
     private static void whenFocused(Consumer<MainActivity> action) {
         expiresAt = SystemClock.elapsedRealtime() + 15000;
         pending = action;
