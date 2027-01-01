@@ -67,12 +67,21 @@
             android:windowSoftInputMode="adjustNothing|stateHidden"
             android:supportsPictureInPicture="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation">
+            <!-- A long press on the app's icon: the settings. -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity>
+        <!-- What the app opens on: the systems to start, and a settings of its own. iOS opens
+             from it (HomeActivity), so this is the launcher and not MainActivity. -->
+        <activity
+            android:name=".HomeActivity"
+            android:exported="true"
+            android:screenOrientation="unspecified"
+            android:launchMode="singleTop"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|keyboardHidden|keyboard|navigation">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- A long press on the app's icon: the settings. -->
-            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
         <!-- Keep the watch's process-local kernel, display and link state separate from iOS. -->
         <activity
