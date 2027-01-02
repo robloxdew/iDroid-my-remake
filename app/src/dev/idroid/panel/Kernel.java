@@ -196,6 +196,7 @@ final class Kernel {
         String bootSerial = resolveBootSerial(defaultSerial(c), customSerial, extra);
         SafeModeNotice.forget(c);
         HomeReady.forget(c);  // the new system says again when its Home Screen is up
+        GuestSetup.ensure(device, home);  // 18.6.2 的 Setup：根上没那次设置就让 SpringBoard 直接进主页
         OrientationLockSync.forget(c);
         new InstallJobs(home).discardPreviews();
         String panelSocket = PanelLink.socketPath(c).getPath();
