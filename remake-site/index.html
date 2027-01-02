@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iDroid 个人修改版 · 0.15.6.29</title>
+<title>iDroid 个人修改版 · 0.15.6.30</title>
 <meta name="description" content="iDroid 个人修改版：在上游 tiann/iDroid 上重做主页、开场动画、启动步骤和悬浮球，补全客体部件库，用 PanVK 把 iOS 画面画到 Android 手机上。">
 <link rel="icon" href="idroid-icon.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -276,7 +276,7 @@
       <a href="#history">版本</a>
       <a href="#faq">问答</a>
     </nav>
-    <a class="nav-cta" href="#install">下载 0.15.6.29</a>
+    <a class="nav-cta" href="#install">下载 0.15.6.30</a>
   </div>
 </header>
 
@@ -285,7 +285,7 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="badge"><i></i>v0.15.6.29 · 已发布 · versionCode 2482</span>
+      <span class="badge"><i></i>v0.15.6.30 · 已发布 · versionCode 2483</span>
       <h1>把 iOS 装进<br><em>你的 Android 手机</em></h1>
       <p class="lede">
         在上游 <strong>tiann/iDroid</strong> 上做的个人分支：重新画了主页与开场动画、启动时告诉你走到哪一步、
@@ -316,7 +316,7 @@
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat"><b>0.15.6.29</b><span>当前版本（最新发行版）</span></div>
+      <div class="stat"><b>0.15.6.30</b><span>当前版本（最新发行版）</span></div>
       <div class="stat"><b>44.8 MB</b><span>44,794,478 字节</span></div>
       <div class="stat"><b>210</b><span>APK 条目 · 4 个 hooks 齐全</span></div>
       <div class="stat"><b>基于 v0.15.1</b><span>上游 tiann/iDroid</span></div>
@@ -480,7 +480,7 @@
       </div>
       <div class="step">
         <h4>直接覆盖</h4>
-        <p>同一把调试证书、versionCode 2482，装过更早的改版包可直接覆盖。</p>
+        <p>同一把调试证书、versionCode 2483，装过更早的改版包可直接覆盖。</p>
       </div>
       <div class="step">
         <h4>首启检测</h4>
@@ -513,7 +513,7 @@
     <p class="mir-note" id="mirHint">
       测速用的是 HTTP Range 只取前 64 KB，不占多少流量；<span style="color:var(--ok)">绿色</span>表示拿到了真文件，
       <span style="color:#B02A2A">红色</span>表示被挡、被限速或返回的不是安装包。<br>
-      镜像之间可能互相「借用」，下完请核对页首的 sha256 再装：<code>3c480270…d83018</code>。
+      镜像之间可能互相「借用」，下完请核对页首的 sha256 再装：<code>8ac0ec01…3b770b</code>。
     </p>
     <div class="panel table-scroll" style="margin-top:18px">
       <table>
@@ -538,9 +538,9 @@
     <div class="panel">
       <div class="kv">
         <div>版本</div>
-        <div class="val">0.15.6.29</div>
+        <div class="val">0.15.6.30</div>
         <div>versionCode</div>
-        <div class="val">2482</div>
+        <div class="val">2483</div>
         <div>包大小</div>
         <div class="val">44,794,478 字节（44.8 MB）</div>
         <div>证书 SHA-256</div>
@@ -548,7 +548,7 @@
         <div>签名主体</div>
         <div class="val">CN=Android Debug, OU=Android, O=US</div>
         <div>sha256</div>
-        <div class="val">3c480270d53442aa3884cd315a4d617177782539e794d778c6f1b22613d83018<button class="copy" data-copy="3c480270d53442aa3884cd315a4d617177782539e794d778c6f1b22613d83018">复制</button></div>
+        <div class="val">8ac0ec013bb29535d395016ea20d9681589616725af3a608f343499cae3b770b<button class="copy" data-copy="8ac0ec013bb29535d395016ea20d9681589616725af3a608f343499cae3b770b">复制</button></div>
       </div>
     </div>
   </div>
@@ -564,9 +564,13 @@
     </div>
     <ul class="tl">
       <li class="now">
-        <h4>0.15.6.29 <span>本轮</span></h4>
-        <p><b>进度条不再乱跳。</b>以前末尾的 100% 只看「画面出来了」——iOS 18.6.2 从开机到 Setup、到锁屏都会先画出画面，于是条子在二十几的时候就冲到 100，后面其实还在起。现在 100% 只认客体自己写的 <code>home-ready</code>（SpringBoard 起完、开机画面退掉那一刻，installer 那个 daemon 写的）；没这个文件就停在 97%，直到它来。同时条子加了速度上限（每秒最多 18 个百分点），并且一开始只到 12%，所以历史里某一步被记短了也不会一帧从这头跳到那头；每次新启动重置回 3%。</p>
-        <p>同一版里 <code>home-ready</code> 每半秒才读一次，不给动画的每一帧都加一次 stat。</p>
+        <h4>0.15.6.30 <span>本轮</span></h4>
+        <p><b>18.6.2 不再卡在激活。</b>iOS 27 那个根里有 <code>com.apple.purplebuddy.plist</code>（<code>SetupDone</code> / <code>ForceNoBuddy</code>），SpringBoard 直接进主页；18.6.2 的 setup 迁移器会把这份文件重写掉，一旦被重置，手机就进 Setup。而 Setup 的激活在这台 vphone 上没有出路——没有 SEP 身份、没有基带，<code>mobileactivationd</code> 没什么可报的，网络再好也只会说「未连接互联网时无法激活」。现在每次启动前都会检查这个文件，缺了就按 fwprep 那份内容补回去（已有的一个字都不动），所以擦除把 Setup 带回来也只是下次启动就没了，不用重装 9 GB 的系统。</p>
+        <p><b>进度条改成一条时间曲线。</b>上一版虽然给 100% 加了 <code>home-ready</code> 门槛，但百分比本身还是按「四步各占多宽」算的——那个宽度是历史里猜的，猜短了，某一步会在一帧里走完，看着就是从二十几跳到满格。现在只按「等了多久 ÷ 这台机器一次启动通常多久」走一条连续的指数曲线（起点 3%，过完预期也只是接近 97%），时间上连续就不会跳；100% 仍只给客体自己写的 <code>home-ready</code>。</p>
+      </li>
+      <li>
+        <h4>0.15.6.29</h4>
+        <p><b>进度条不再假报完成。</b>末尾 100% 以前只看「画面出来了」，而 18.6.2 从开机到 Setup 到锁屏都会先画出画面；现在 100% 只认 <code>home-ready</code>，没有这个文件就停在 97%。同一版给条子加了每秒 18 个百分点的上限、起步最多 12%，<code>home-ready</code> 每半秒只读一次。</p>
       </li>
       <li>
         <h4>0.15.6.28</h4>
