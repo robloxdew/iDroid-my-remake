@@ -27,7 +27,7 @@ internal enum class Pages(val icon: Tile, val make: (SettingsActivity) -> Settin
     APPS(Tile(Signs.Apps, Hue.Purple), ::AppsPage),
     HARDWARE(Tile(Signs.Camera, Hue.Green), ::HardwarePage),
     PACKAGES(Tile(Signs.Box, Hue.Orange), ::PackagesPage),
-    FILES(Tile(Signs.Disk, Hue.Slate), ::GuestTreePage),
+    FILES(Tile(Signs.Disk, Hue.Slate), ::FilesPage),
     DEBS(Tile(Signs.Box, Hue.Teal), ::InboxPage),
     LANGUAGE(Tile(Signs.Globe, Hue.Teal), ::LanguagePage),
     SUPPORT(Tile(Signs.Speech, Hue.Orange), ::SupportPage),
