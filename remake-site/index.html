@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iDroid 个人修改版 · 0.15.6.28</title>
+<title>iDroid 个人修改版 · 0.15.6.29</title>
 <meta name="description" content="iDroid 个人修改版：在上游 tiann/iDroid 上重做主页、开场动画、启动步骤和悬浮球，补全客体部件库，用 PanVK 把 iOS 画面画到 Android 手机上。">
 <link rel="icon" href="idroid-icon.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -276,7 +276,7 @@
       <a href="#history">版本</a>
       <a href="#faq">问答</a>
     </nav>
-    <a class="nav-cta" href="#install">下载 0.15.6.28</a>
+    <a class="nav-cta" href="#install">下载 0.15.6.29</a>
   </div>
 </header>
 
@@ -285,7 +285,7 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="badge"><i></i>v0.15.6.28 · 已发布 · versionCode 2481</span>
+      <span class="badge"><i></i>v0.15.6.29 · 已发布 · versionCode 2482</span>
       <h1>把 iOS 装进<br><em>你的 Android 手机</em></h1>
       <p class="lede">
         在上游 <strong>tiann/iDroid</strong> 上做的个人分支：重新画了主页与开场动画、启动时告诉你走到哪一步、
@@ -316,7 +316,7 @@
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat"><b>0.15.6.28</b><span>当前版本（最新发行版）</span></div>
+      <div class="stat"><b>0.15.6.29</b><span>当前版本（最新发行版）</span></div>
       <div class="stat"><b>44.8 MB</b><span>44,794,478 字节</span></div>
       <div class="stat"><b>210</b><span>APK 条目 · 4 个 hooks 齐全</span></div>
       <div class="stat"><b>基于 v0.15.1</b><span>上游 tiann/iDroid</span></div>
@@ -480,7 +480,7 @@
       </div>
       <div class="step">
         <h4>直接覆盖</h4>
-        <p>同一把调试证书、versionCode 2481，装过更早的改版包可直接覆盖。</p>
+        <p>同一把调试证书、versionCode 2482，装过更早的改版包可直接覆盖。</p>
       </div>
       <div class="step">
         <h4>首启检测</h4>
@@ -513,7 +513,7 @@
     <p class="mir-note" id="mirHint">
       测速用的是 HTTP Range 只取前 64 KB，不占多少流量；<span style="color:var(--ok)">绿色</span>表示拿到了真文件，
       <span style="color:#B02A2A">红色</span>表示被挡、被限速或返回的不是安装包。<br>
-      镜像之间可能互相「借用」，下完请核对页首的 sha256 再装：<code>55a0d391…f9e1cf</code>。
+      镜像之间可能互相「借用」，下完请核对页首的 sha256 再装：<code>3c480270…d83018</code>。
     </p>
     <div class="panel table-scroll" style="margin-top:18px">
       <table>
@@ -538,9 +538,9 @@
     <div class="panel">
       <div class="kv">
         <div>版本</div>
-        <div class="val">0.15.6.28</div>
+        <div class="val">0.15.6.29</div>
         <div>versionCode</div>
-        <div class="val">2481</div>
+        <div class="val">2482</div>
         <div>包大小</div>
         <div class="val">44,794,478 字节（44.8 MB）</div>
         <div>证书 SHA-256</div>
@@ -548,7 +548,7 @@
         <div>签名主体</div>
         <div class="val">CN=Android Debug, OU=Android, O=US</div>
         <div>sha256</div>
-        <div class="val">55a0d391e55818231bdf6f19269ee7d7726787f4bda925f9fdce3dca40f9e1cf<button class="copy" data-copy="55a0d391e55818231bdf6f19269ee7d7726787f4bda925f9fdce3dca40f9e1cf">复制</button></div>
+        <div class="val">3c480270d53442aa3884cd315a4d617177782539e794d778c6f1b22613d83018<button class="copy" data-copy="3c480270d53442aa3884cd315a4d617177782539e794d778c6f1b22613d83018">复制</button></div>
       </div>
     </div>
   </div>
@@ -564,7 +564,12 @@
     </div>
     <ul class="tl">
       <li class="now">
-        <h4>0.15.6.28 <span>本轮</span></h4>
+        <h4>0.15.6.29 <span>本轮</span></h4>
+        <p><b>进度条不再乱跳。</b>以前末尾的 100% 只看「画面出来了」——iOS 18.6.2 从开机到 Setup、到锁屏都会先画出画面，于是条子在二十几的时候就冲到 100，后面其实还在起。现在 100% 只认客体自己写的 <code>home-ready</code>（SpringBoard 起完、开机画面退掉那一刻，installer 那个 daemon 写的）；没这个文件就停在 97%，直到它来。同时条子加了速度上限（每秒最多 18 个百分点），并且一开始只到 12%，所以历史里某一步被记短了也不会一帧从这头跳到那头；每次新启动重置回 3%。</p>
+        <p>同一版里 <code>home-ready</code> 每半秒才读一次，不给动画的每一帧都加一次 stat。</p>
+      </li>
+      <li>
+        <h4>0.15.6.28</h4>
         <p><b>修 iOS 18.6.2 触摸。</b>上一版把宿主侧的 79 个文件跟上游 v0.15.2 合并了，但四个最大的内核文件（<code>iokit.cpp</code> 390 KB、<code>proc.cpp</code> 284 KB、<code>loader.cpp</code> 104 KB、<code>iosurface.cpp</code> 87 KB）卡在网页上传额度上没进去，于是 0.15.6.27 里跑的还是老 iokit。老 iokit 只认 iOS 27 那一套 HID 队列：每条事件前带一个 header；iOS 18.6.2 改成一个 header 后面接连着的事件数据，而且触控事件的结构本身也变了（<code>HidDigitizerEventData18</code> 104 字节、<code>HidPointerEventData18</code> 32 字节，<code>transducer_index</code> 在 0x1c、<code>orientation_type</code> 在 0x40）。解析对不上，客体收不到触控事件，屏幕就是死板。<b>这一版把上游的 <code>hid_report_ios18()</code> 整套搬进来了</b>，四条内核文件与本仓库其他部分现在与上游 v0.15.2 完全一致。</p>
         <p>同一版里其余内核改动也一并生效（<code>loader</code>/<code>proc</code>/<code>iosurface</code> 的小修）。签名证书不变（<code>1E:08:…:59:53</code>），versionCode 2481，装过 0.15.6.27 可直接覆盖。上游同日还有一个 18.6.2 的 open issue（backboardd SIGSEGV、键盘出现后点击失效），那条是另一码事，官方还没修；本版只解决「触摸根本收不到」这一段。</p>
       </li>
