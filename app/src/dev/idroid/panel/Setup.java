@@ -146,26 +146,26 @@ final class Setup {
     }
 
     /**
-     * Without PAuth, 4.19 has MAP_FIXED_NOREPLACE and ikernel can run without pidfds.
-     * Otherwise the kernel needs PAC key control. When CPU features are unknown, use
-     * the upstream version as the fallback if the probe fails.
+     * Without PAuth, 4.14 is enough: ikernel runs without pidfds, and checks the address it
+     * got where the kernel takes MAP_FIXED_NOREPLACE (4.17) for a hint (kernel/vm.cpp,
+     * reserve_exact). Otherwise the kernel needs PAC key control. When CPU features are
+     * unknown, use the upstream version as the fallback if the probe fails.
      */
     static String kernelMinVersion(Boolean pauth) {
-        return Boolean.FALSE.equals(pauth) ? "4.19" : "5.13";
+        return Boolean.FALSE.equals(pauth) ? "4.14" : "5.13";
     }
 
     /**
-     * This fork does not stop an older kernel at the guide. Upstream asks for 4.19 (5.13 with
-     * PAuth) before it lets iOS boot at all; here the guide goes on regardless, so a device on
-     * Linux 4.14 can download a firmware and try. That is a try and not a promise: such a
-     * kernel usually crashes or blacks out while iOS comes up. The version the firmware guide
-     * prints is still the upstream one, and KNOWN-ISSUES.md still describes the requirement.
+     * This fork does not stop an older kernel at the guide. Upstream asks for 4.14 (5.13 with
+     * PAuth) before it lets iOS boot at all; here the guide goes on regardless, so the floor
+     * below is what the check page prints, not a door. Since upstream's 4.14 change (#6418)
+     * the floor it prints is 4.14 too, so the two agree.
      */
     static final boolean SKIP_KERNEL_GATE = true;
 
     static boolean kernelOk(Boolean pauth) {
         if (SKIP_KERNEL_GATE) return true;
-        if (Boolean.FALSE.equals(pauth)) return kernelVersionOk(kernelRelease(), 4, 19);
+        if (Boolean.FALSE.equals(pauth)) return kernelVersionOk(kernelRelease(), 4, 14);
         // 5.13+, or a kernel with the prctl backported (Android 5.10 GKI). No key is
         // selected, so this process's key state does not change.
         try {
