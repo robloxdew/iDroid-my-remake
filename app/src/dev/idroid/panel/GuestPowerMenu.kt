@@ -215,7 +215,7 @@ internal class GuestPowerMenu(private val activity: MainActivity, private val ch
             background = pressed(palette, shape(palette.fill, activity.dp(16)))
             contentDescription = activity.getString(says)
             val ink = if (danger) palette.danger else palette.ink
-            val sign: Drawable = activity.getDrawable(icon).mutate()
+            val sign: Drawable = activity.getDrawable(icon)!!.mutate()
             sign.setTint(ink.toArgb())
             addView(ImageView(activity).apply {
                 setImageDrawable(sign)
