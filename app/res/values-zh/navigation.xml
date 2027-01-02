@@ -37,4 +37,12 @@
     <string name="companion_alarms">同步 Apple Watch 新闹钟</string>
     <string name="companion_alarms_detail">连接期间，两边新建的单次闹钟保持一致。重启后，请先分别打开两边的闹钟列表。响铃后一分钟内停止一边，另一边也可能停止。</string>
     <string name="nav_clip">把文字粘贴到 iOS</string>
+    <string name="nav_power_menu">电源</string>
+    <string name="nav_power_restart">重启</string>
+    <string name="nav_respring">注销主屏幕</string>
+    <string name="nav_power_off">关机</string>
+    <string name="nav_power_off_confirm">%1$s 将关机。其中的数据保留，下次启动会重新开机。</string>
+    <string name="nav_rebuild_icons">重建图标缓存</string>
+    <string name="nav_action_done">已请求%1$s</string>
+    <string name="nav_action_failed">%1$s 失败：%2$s</string>
 </resources>

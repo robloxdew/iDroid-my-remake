@@ -388,6 +388,8 @@
     <string name="settings_bootstrap_layout_roothide_recommended">RootHide（推荐）</string>
     <string name="settings_bootstrap_layout_rootless">Rootless</string>
     <string name="settings_bootstrap_layout_rootless_deprecated">Rootless（已弃用）</string>
+    <string name="settings_bootstrap_layout_rootless_recommended">Rootless（推荐）</string>
+    <string name="settings_bootstrap_ios18_roothide_note">RootHide 不支持 iOS 18：这套系统的引导环境按 rootless 布局装到 /var/jb 下。</string>
     <string name="settings_bootstrap_rootless_warning">Rootless 引导环境对新系统的适配不够完善，可能存在问题，强烈建议安装 RootHide。</string>
     <string name="settings_bootstrap_install">安装引导环境…</string>
     <string name="settings_bootstrap_install_title">安装引导环境</string>
