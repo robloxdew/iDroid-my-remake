@@ -181,6 +181,8 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     private static final float GESTURE_EXCLUSION_HEIGHT_DP = 200f;
     private static final float GESTURE_EXCLUSION_WIDTH_DP = 48f;
     private static final long SPLASH_AFTER_MS = 300, SPLASH_FADE_MS = 500;
+    /** How fast the bar under the animation may fill, in percent a second. */
+    private static final int BAR_PERCENT_PER_SECOND = 18;
     /** How wide the robot is, of the panel. */
     private static final float SPLASH_WIDTH = 0.22f;
     /** How long iOS may take to say it is ready, once there (the first boot of a Data volume takes minutes). */
@@ -224,6 +226,10 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
                 bootShown = false;
                 bootTimesRecorded = false;
                 bootExpect = null;
+                barPercent = 3;      // a new start fills the bar from its first step again
+                barPercentAt = 0;
+                homeReadySeen = false;
+                homeReadyReadAt = 0;
                 hudSignalAt = 0;
                 hudFramesAtSignal = -1;
                 if (vision != null) {
@@ -364,6 +370,13 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
     /** The clock this device's last starts make of the four steps; null until one is read. */
     private BootTimes.Expect bootExpect;
     private boolean bootTimesRecorded;  // guarded by lock; this start is already written down
+    /** What the bar under the animation says: only rises, and only as fast as a start can be seen
+     *  to go (percent a second), so a step that is measured short does not snap to the end. */
+    private int barPercent = 3;        // main thread
+    private long barPercentAt;         // main thread; 0 until the bar first moves
+    /** Whether iOS's own Home Screen marker was there, read at most twice a second. */
+    private boolean homeReadySeen;     // main thread
+    private long homeReadyReadAt;      // main thread
     private long splashStart;          // guarded by lock; when the animation began, 0 while it is not shown
     private long splashFade;           // guarded by lock; when it began to fade into the picture, or 0
     private boolean orientationSynced; // guarded by lock; resynced orientation once Home Screen appeared
@@ -1904,6 +1917,33 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         return splashFade == 0 ? 0 : Math.min(1, (float) (now - splashFade) / SPLASH_FADE_MS);
     }
 
+    /** iOS's own word that its Home Screen is up, read at most twice a second. Main thread. */
+    private boolean homeReady(android.content.Context c, long now) {
+        if (homeReadyReadAt == 0 || now - homeReadyReadAt >= 500) {
+            homeReadyReadAt = now;
+            homeReadySeen = HomeReady.isSince(c, 0);
+        }
+        return homeReadySeen;
+    }
+
+    /**
+     * The bar only rises, and no faster than BAR_PERCENT_PER_SECOND: a step the history measured
+     * short (a first boot of a system, a boot the log made slow) would otherwise leave the bar at
+     * a step's start and then jump to its end in one frame. Main thread.
+     */
+    private int barPercent(int target, long now) {
+        if (barPercentAt == 0) {
+            barPercent = Math.min(target, 12);  // 一上来别从 0 跳到 20 几
+            barPercentAt = now;
+        } else if (target > barPercent) {
+            long dt = Math.max(0, now - barPercentAt);
+            int rise = (int) (dt * BAR_PERCENT_PER_SECOND / 1000);
+            barPercent = Math.min(target, barPercent + Math.max(1, rise));
+            barPercentAt = now;
+        }
+        return barPercent;
+    }
+
     /**
      * The animation `t` seconds in, over the panel; under it, once its story is told, where the
      * start has got to - the step it is at and how much of the way - then what the boot says.
@@ -1918,11 +1958,17 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
         float told = Math.max(0, Math.min(1, (t - BootAnimation.INTRO + 0.6f) / 0.6f));
         if (told > 0) {
             android.content.Context context = getContext();
-            BootProgress progress = BootProgress.of(connected, ready, bootShown, up(now),
+            boolean during = up(now);
+            // 100 只给 iOS 自己说 Home Screen 起来了（guest 的 installer 写 home-ready）：
+            // 18.6.2 的 Setup、锁屏、开机中都会先画出画面，up() 那一刻并不是系统可用的时候。
+            // 没有这个文件（老客体、或 installer 没装）就退回到「已经画出画面」。
+            boolean homeUp = during && homeReady(context, now);
+            BootProgress progress = BootProgress.of(connected, ready, bootShown, homeUp,
                     Math.max(0, now - downSince), connectedAt == 0 ? 0 : Math.max(0, now - connectedAt),
                     expect());
+            int percent = barPercent(progress.percent, now);
             String step = context.getString(R.string.boot_step_line,
-                    progress.step, progress.steps, context.getString(progress.name), progress.percent);
+                    progress.step, progress.steps, context.getString(progress.name), percent);
 
             textPaint.setTextAlign(Paint.Align.CENTER);
             float y = cy + BootAnimation.BOTTOM * unit + scale * 0.095f;
@@ -1932,7 +1978,7 @@ final class PanelView extends SurfaceView implements SurfaceHolder.Callback, Pan
 
             // The bar under it: the part of the way that is behind, in the app's blue.
             float w = screen.width() * 0.5f, h = Math.max(2f, scale * 0.008f), top = y + scale * 0.032f;
-            float left = screen.centerX() - w / 2, right = left + w * (progress.percent / 100f);
+            float left = screen.centerX() - w / 2, right = left + w * (percent / 100f);
             barPaint.setColor(0xFFFFFFFF);
             barPaint.setAlpha((int) (40 * told));
             c.drawRoundRect(left, top, left + w, top + h, h / 2, h / 2, barPaint);
