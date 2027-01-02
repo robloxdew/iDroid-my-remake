@@ -110,6 +110,10 @@ dependencies {
     implementation("androidx.compose.foundation:foundation")
     implementation("androidx.activity:activity-compose:1.13.1")
     implementation("io.github.kyant0:backdrop:2.0.2")
+    // Reading a package's control file on the host: xz and zstd are what package files are
+    // compressed with, and neither is in Android's own java.util.zip.
+    implementation("org.tukaani:xz:1.10")
+    implementation("io.airlift:aircompressor:0.27")
 }
 
 // The app's classes in build/apk/classes, for the tests that run them on a computer

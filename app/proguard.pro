@@ -13,3 +13,5 @@
 
 # app/hidden-api, compiled against and never packed.
 -dontwarn android.**,dalvik.system.**
+# Compressors used to read a package file's control member; their optional Hadoop glue is not.
+-dontwarn io.airlift.compress.**,org.tukaani.xz.**
