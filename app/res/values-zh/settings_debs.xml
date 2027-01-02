@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_debs_title">本地包</string>
+    <string name="settings_debs_pick">选择一个 .deb</string>
+    <string name="settings_debs_detail">包文件会原样复制进客体自己的 Media 目录，客体里的文件浏览器和包管理器都能看到。这一步不安装：dpkg 的数据库归客体，装错了半个的插件会让开机都成问题，所以文件先放着，装不装由你在客体里决定。</string>
+    <string name="settings_debs_here">已放进客体</string>
+    <string name="settings_debs_empty">还没放进来过。</string>
+    <string name="settings_debs_hint">点一个看它的包名、版本、架构，以及要哪些依赖。</string>
+    <string name="settings_debs_added_title">已经放进客体</string>
+    <string name="settings_debs_after">要装的话：在客体里用文件浏览器打开 /var/mobile/Media/iDroidDeb，点这个包安装；也可以在 Irisin 里装。</string>
+    <string name="settings_debs_failed_title">没放进去</string>
+    <string name="settings_debs_denied">这个文件读不了（没有权限）。</string>
+    <string name="settings_debs_unread">控制信息读不出来：%1$s</string>
+    <string name="settings_debs_package">包名：%1$s %2$s</string>
+    <string name="settings_debs_arch">架构：%1$s（%2$s）</string>
+    <string name="settings_debs_arch_ok">这台设备能装</string>
+    <string name="settings_debs_arch_odd">这台设备装不了</string>
+    <string name="settings_debs_size">大小：%1$s</string>
+    <string name="settings_debs_path">客体里的位置：%1$s</string>
+    <string name="settings_debs_depends">依赖：✓ 已装，· 缺失</string>
+    <string name="settings_debs_missing">（缺）</string>
+    <string name="settings_debs_more">……还有 %1$d 个依赖没列出。</string>
+    <string name="settings_debs_no_bootstrap">客体里还没有引导（dpkg），所以看不出哪些依赖已经装了。</string>
+    <string name="home_group_debs">包文件</string>
+</resources>
