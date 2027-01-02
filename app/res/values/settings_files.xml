@@ -1,18 +1,57 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The guest's own files in the settings (GuestTreePage), and the repositories the package
-     manager starts with (GuestSources). -->
+<!-- The guest's own files in the settings (FilesPage), the two sides it shows and everything it
+     does to them, and the repositories the package manager starts with (GuestSources). -->
 <resources>
     <string name="settings_files_title">System files</string>
+    <string name="settings_files_android">Android</string>
+    <string name="settings_files_ios">iOS</string>
     <string name="settings_files_here">In this folder</string>
+    <string name="settings_files_here_actions">This folder…</string>
     <string name="settings_files_up">Up one level</string>
     <string name="settings_files_counts">%1$d folders, %2$d files</string>
-    <string name="settings_files_detail">The guest system\'s own files, read from the host: the tree the kernel boots from. Nothing here is changed - it is to look at, and a link that points at the guest\'s own absolute path shows as a file rather than opening.</string>
+    <string name="settings_files_none">No storage to show</string>
+    <string name="settings_files_allow">Allow reading all files</string>
+    <string name="settings_files_allow_detail">Android keeps one app from reading another app\'s files, and all of this storage from any app that has not been allowed it. Allowed, the Android side is the whole of the phone\'s storage; until then it is this app\'s own folder, which is always readable and writable.</string>
+    <string name="settings_files_limited">This is the app\'s own folder until reading all files is allowed.</string>
+    <string name="settings_files_detail">The guest system\'s own files, read from the host: the tree the kernel boots from. A link that points at the guest\'s own absolute path shows as a link rather than opening.</string>
     <string name="settings_files_folder">Folder</string>
     <string name="settings_files_denied">Not readable</string>
     <string name="settings_files_size">Size: %1$s</string>
     <string name="settings_files_time">Changed: %1$s</string>
     <string name="settings_files_time_unknown">unknown</string>
     <string name="settings_files_empty">(empty file)</string>
+    <string name="settings_files_preview">Preview</string>
+    <string name="settings_files_preview_failed">This cannot be shown here.</string>
+    <string name="settings_files_open_with">Open with…</string>
+    <string name="settings_files_share">Share</string>
+    <string name="settings_files_no_app">No app on this phone takes it.</string>
+    <string name="settings_files_copy_to_android">Copy to Android</string>
+    <string name="settings_files_copy_to_ios">Copy to iOS</string>
+    <string name="settings_files_move_to_android">Move to Android</string>
+    <string name="settings_files_move_to_ios">Move to iOS</string>
+    <string name="settings_files_copying">Copying</string>
+    <string name="settings_files_moving">Moving</string>
+    <string name="settings_files_working">%1$s…</string>
+    <string name="settings_files_landed">%1$s is there now.</string>
+    <string name="settings_files_rename">Rename</string>
+    <string name="settings_files_new_folder">New folder</string>
+    <string name="settings_files_new_folder_name">New folder</string>
+    <string name="settings_files_pack">Compress to .zip</string>
+    <string name="settings_files_packed">%1$s, %2$d entries.</string>
+    <string name="settings_files_unpack">Extract here</string>
+    <string name="settings_files_unpacked">%1$d entries into %2$s.</string>
+    <string name="settings_files_properties">Properties</string>
+    <string name="settings_files_delete">Delete</string>
+    <string name="settings_files_delete_detail">Delete %1$s? It is gone for good; the guest finds nothing where it was.</string>
+    <string name="settings_files_delete_folder_detail">Delete %1$s and everything in it? It is gone for good; the guest finds nothing where it was.</string>
+    <string name="settings_files_failed">Failed: %1$s</string>
+    <string name="settings_files_prop_type">Kind: %1$s</string>
+    <string name="settings_files_prop_link">Link to: %1$s</string>
+    <string name="settings_files_prop_size">Size: %1$s</string>
+    <string name="settings_files_prop_entries">%1$d entries</string>
+    <string name="settings_files_prop_modified">Changed: %1$s</string>
+    <string name="settings_files_prop_mode">Permissions: %1$s</string>
+
     <string name="settings_sources_title">Software sources</string>
     <string name="settings_sources_detail">The repositories Irisin starts with - OwnGoal, iauth, ElleKit, Chariz, Havoc and the rest - written into the guest\'s apt configuration as sources.list.d/idroid-extra.list. A bootstrap installed from here comes with the Procursus defaults only; this writes the others in, and Irisin finds them at its next refresh.</string>
     <string name="settings_sources_write">Write my sources into the guest</string>
