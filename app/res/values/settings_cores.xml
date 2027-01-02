@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The experimental CPU split for a MediaTek Dimensity 700 (Cores). -->
+<resources>
+    <string name="settings_cores">Keep the guest on the big cores</string>
+    <string name="settings_cores_detail">Experimental, for a Dimensity 700 (MT6833: two Cortex-A76, six A55, Mali-G57 MC2). The guest is pinned with the same tool the Exynos 990 fix uses, /system/bin/taskset: ikernel and everything it starts on the two A76 cores, the display and video hosts on the A55s, so a thread of iOS is never scheduled onto a little core while a big one idles. Nothing of Android\'s scheduler or the kernel is changed, and switching it off puts the mask back as it was; a system already running keeps the mask it booted with until it is restarted.</string>
+    <string name="settings_cores_unsupported">Not a Dimensity 700: left as it is</string>
+</resources>
