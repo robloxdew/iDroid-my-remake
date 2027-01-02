@@ -14,11 +14,28 @@ import android.os.Environment
 import android.provider.Settings
 import android.view.ViewGroup
 import android.widget.ImageView
-import dev.idroid.panel.ui.Item
-import dev.idroid.panel.ui.Mark
-import dev.idroid.panel.ui.NoteItem
-import dev.idroid.panel.ui.RowItem
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import dev.idroid.panel.ui.CustomItem
+import dev.idroid.panel.ui.LocalPalette
 import dev.idroid.panel.ui.Section
+import dev.idroid.panel.ui.Sign
+import dev.idroid.panel.ui.Signs
+import dev.idroid.panel.ui.Text
+import dev.idroid.panel.ui.Type
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -27,14 +44,17 @@ import java.util.Locale
 import kotlin.concurrent.thread
 
 /**
- * The files of both sides in one page: Android's storage above, the tree the kernel boots from
- * below, each walked in a pane of its own and both open at once, so what is on one can be copied,
- * moved, renamed, packed or deleted onto the other without a shell in either.
+ * The files of both sides at once: Android's storage in the left pane, the tree the kernel boots
+ * from in the right, so what is on one can be copied, moved, renamed, packed or deleted onto the
+ * other while both are in sight.
  *
- * <p>The guest's tree is a directory on this storage ({@code Kernel.home(c)/root}), so all of
- * this is an ordinary file operation done by [FileOps] - which never follows a link out of what it
- * was asked to touch, and leaves a copy that failed part way deleted rather than half there.
- * Sharing hands a file to another app through [FilesProvider], without a second copy of it.
+ * <p>The guest's tree is a directory on this storage ({@code Kernel.home(c)/root}), so all of this
+ * is an ordinary file operation done by [FileOps] - which never follows a link out of what it was
+ * asked to touch, and leaves a copy that failed part way deleted rather than half there. Sharing
+ * hands a file to another app through [FilesProvider], without a second copy of it.
+ *
+ * <p>Drawn as a page of its own rows rather than as two settings sections: a pane is a list of
+ * names with sizes, which is narrower than a settings row and reads better in half the width.
  */
 internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
     override val title = R.string.settings_files_title
@@ -50,8 +70,8 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
         else a.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
 
     /**
-     * Where the Android side starts: the top of shared storage, or - while that is not allowed -
-     * the app's own folder, which every app reads without asking. What is open is kept relative to
+     * Where the left pane starts: the top of shared storage, or - while that is not allowed - the
+     * app's own folder, which every app reads without asking. What is open is kept relative to
      * whichever of the two was walked, so switching between them lands in a folder that is there.
      */
     private fun androidRoot(): File? {
@@ -74,7 +94,7 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
         return if (relative.isEmpty()) root else File(root, relative)
     }
 
-    private fun open(side: Int, relative: String) {
+    private fun enter(side: Int, relative: String) {
         panel.edit().putString(if (side == ANDROID) KEY_ANDROID else KEY_IOS, relative.trim('/')).apply()
         a.changed()
     }
@@ -89,55 +109,118 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
     private fun where(side: Int, relative: String): String =
         if (side == ANDROID) here(side)?.absolutePath.orEmpty() else "/" + relative
 
+    /** The end of a path, which is what tells one folder from another in half a screen. */
+    private fun short(where: String): String =
+        if (where.length <= SHOWN) where else "…" + where.takeLast(SHOWN - 1)
+
     // ---- what the page shows ----
 
     override fun sections(): List<Section> {
-        val sections = ArrayList<Section>(3)
+        val panes = listOf(pane(ANDROID), pane(IOS))
+        val sections = ArrayList<Section>(2)
         if (!allowed()) sections += Section(
             listOf(action(R.string.settings_files_allow, "permission storage all files 权限 授权 存储") { ask() }),
             footer = text(R.string.settings_files_allow_detail),
         )
-        sections += pane(ANDROID)
-        sections += pane(IOS)
+        sections += Section(
+            listOf(
+                CustomItem(
+                    text(R.string.settings_files_title),
+                    keywords = "files manager android ios 文件 文件管理器 安卓 客体",
+                ) { TwoPanes(panes) },
+            ),
+        )
         return sections
     }
 
-    private fun pane(side: Int): Section {
+    /** One side as it is now: what its pane is called, where it is, and every line of it. */
+    private fun pane(side: Int): Pane {
         val dir = here(side)
-        if (dir == null) return Section(listOf(NoteItem(text(R.string.settings_files_none))))
         val relative = path(side)
-        val rows = ArrayList<Item>()
-        if (relative.isNotEmpty()) rows += RowItem(
-            text(R.string.settings_files_up), mark = Mark.NEXT, keywords = "parent back 上一级 返回",
-        ) { open(side, relative.substringBeforeLast('/', "")) }
-        val files = FileOps.list(dir)
-        if (files == null) {
-            rows += NoteItem(text(R.string.settings_files_denied), mark = Mark.WARNING)
-        } else {
-            for (f in files.take(MOST)) {
-                val folder = !FileOps.isLink(f) && f.isDirectory
-                rows += RowItem(
-                    f.name,
-                    value = if (folder) null else ByteSize.bytes(f.length()),
-                    mark = if (folder) Mark.NEXT else null,
-                    keywords = if (folder) "folder 文件夹" else "file 文件",
-                ) {
-                    if (folder) open(side, child(relative, f.name)) else actions(side, f)
-                }
+        val lines = ArrayList<Line>()
+        if (dir != null) {
+            if (relative.isNotEmpty()) lines += Line(text(R.string.settings_files_up), folder = true) {
+                enter(side, relative.substringBeforeLast('/', ""))
             }
-            rows += action(R.string.settings_files_here_actions, "menu folder 目录 操作 新建 压缩 删除") {
-                folderActions(side, dir)
+            val files = FileOps.list(dir)
+            if (files == null) {
+                lines += Line(text(R.string.settings_files_denied), warn = true)
+            } else {
+                for (f in files.take(MOST)) {
+                    val folder = !FileOps.isLink(f) && f.isDirectory
+                    lines += Line(f.name, if (folder) null else ByteSize.bytes(f.length()), folder) {
+                        if (folder) enter(side, child(relative, f.name)) else actions(side, f)
+                    }
+                }
+                lines += Line(text(R.string.settings_files_here_actions), action = true) { folderActions(side, dir) }
             }
         }
-        return Section(
-            rows,
-            header = name(side) + " · " + where(side, relative),
-            footer = when {
-                files == null -> null
-                side == ANDROID && !allowed() -> text(R.string.settings_files_limited)
-                else -> text(R.string.settings_files_counts, files.count { !FileOps.isLink(it) && it.isDirectory }, files.size)
-            },
-        )
+        val footer = when {
+            dir == null -> text(R.string.settings_files_none)
+            side == ANDROID && !allowed() -> text(R.string.settings_files_limited)
+            else -> null
+        }
+        return Pane(name(side), if (dir == null) "" else short(where(side, relative)), footer, lines)
+    }
+
+    // ---- a pane, drawn ----
+
+    @Composable
+    private fun TwoPanes(panes: List<Pane>) {
+        Row(
+            Modifier.fillMaxWidth().padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            for (pane in panes) Box(Modifier.weight(1f)) { OnePane(pane) }
+        }
+    }
+
+    @Composable
+    private fun OnePane(pane: Pane) {
+        val palette = LocalPalette.current
+        Column(
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.fill).padding(vertical = 8.dp),
+        ) {
+            Text(
+                pane.title, Modifier.padding(horizontal = 10.dp), style = Type.section, color = palette.secondary,
+                maxLines = 1,
+            )
+            if (pane.path.isNotEmpty()) Text(
+                pane.path, Modifier.padding(start = 10.dp, end = 10.dp, top = 1.dp), style = Type.footnote,
+                color = palette.tint, maxLines = 1,
+            )
+            for (line in pane.lines) PaneLine(line)
+            pane.footer?.let {
+                Text(
+                    it, Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp), style = Type.footnote,
+                    color = palette.secondary,
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun PaneLine(line: Line) {
+        val palette = LocalPalette.current
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = line.run)
+                .padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                line.label, Modifier.weight(1f), style = Type.footnote,
+                color = when {
+                    line.warn -> palette.warn
+                    line.action -> palette.tint
+                    else -> palette.ink
+                },
+                maxLines = 1,
+            )
+            line.size?.let { Text(it, style = Type.footnote, color = palette.secondary, maxLines = 1) }
+            if (line.folder) Sign(Signs.Next, 13.dp, palette.secondary)
+        }
     }
 
     // ---- one file, everything that can be done to it ----
@@ -422,6 +505,19 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
         a.changed()
     }
 
+    /** A pane as it stands: its name, the end of its path, a note under it, and its lines. */
+    private class Pane(val title: String, val path: String, val footer: String?, val lines: List<Line>)
+
+    /** One line of a pane: a name, its size, and what tapping it does. */
+    private class Line(
+        val label: String,
+        val size: String? = null,
+        val folder: Boolean = false,
+        val action: Boolean = false,
+        val warn: Boolean = false,
+        val run: () -> Unit = {},
+    )
+
     private companion object {
         const val ANDROID = 0
         const val IOS = 1
@@ -430,7 +526,10 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
         const val KEY_IOS = "files-ios"
 
         /** Enough for a folder anyone reads on a phone; the rest is reached by walking on. */
-        const val MOST = 300
+        const val MOST = 200
         const val TEXT_BYTES = 64 * 1024
+
+        /** How much of a path a pane's header has room for. */
+        const val SHOWN = 26
     }
 }
