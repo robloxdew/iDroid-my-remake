@@ -21,9 +21,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -179,6 +183,10 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
     @Composable
     private fun OnePane(pane: Pane) {
         val palette = LocalPalette.current
+        // Each pane keeps its own place in its own list: a finger on one moves that one only,
+        // which is the whole point of having both open. A new folder starts at its top.
+        val scroll = rememberScrollState()
+        LaunchedEffect(pane.path) { scroll.scrollTo(0) }
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(palette.fill).padding(vertical = 8.dp),
         ) {
@@ -190,7 +198,9 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
                 pane.path, Modifier.padding(start = 10.dp, end = 10.dp, top = 1.dp), style = Type.footnote,
                 color = palette.tint, maxLines = 1,
             )
-            for (line in pane.lines) PaneLine(line)
+            Column(Modifier.fillMaxWidth().heightIn(max = PANE).verticalScroll(scroll)) {
+                for (line in pane.lines) PaneLine(line)
+            }
             pane.footer?.let {
                 Text(
                     it, Modifier.padding(start = 10.dp, end = 10.dp, top = 8.dp), style = Type.footnote,
@@ -531,5 +541,8 @@ internal class FilesPage(a: SettingsActivity) : SettingsPage(a) {
 
         /** How much of a path a pane's header has room for. */
         const val SHOWN = 26
+
+        /** How tall a pane's list grows before it scrolls on its own. */
+        val PANE = 320.dp
     }
 }

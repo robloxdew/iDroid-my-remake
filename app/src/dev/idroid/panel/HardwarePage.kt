@@ -6,6 +6,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.os.Build
 import dev.idroid.panel.ui.Mark
+import dev.idroid.panel.ui.NoteItem
 import dev.idroid.panel.ui.RowItem
 import dev.idroid.panel.ui.Section
 import dev.idroid.panel.ui.SwitchItem
@@ -36,7 +37,27 @@ internal class HardwarePage(a: SettingsActivity) : SettingsPage(a) {
                 listOf(privilege(HostPrivilege.activeTier())), footer = words(R.string.settings_privilege_detail),
             ))
         }
+        add(cores())
         add(permissions(device))
+    }
+
+    /**
+     * The one experiment with the CPU itself: an MT6833 keeps the guest on its two A76 cores.
+     * Offered only where the device can be read as one; anywhere else a note says why not.
+     */
+    private fun cores(): Section {
+        if (!Cores.supported()) return Section(
+            listOf(NoteItem(text(R.string.settings_cores_unsupported))),
+            footer = text(R.string.settings_cores_detail),
+        )
+        val found = Cores.describe()
+        return Section(
+            listOf(switch(
+                R.string.settings_cores, Cores.PREF, keywords = "dimensity 700 mt6833 mali g57 cpu 天玑 700 核心 优化 实验性",
+            )),
+            footer = if (found.isEmpty()) text(R.string.settings_cores_detail)
+            else text(R.string.settings_cores_detail) + "\n" + found,
+        )
     }
 
     private fun MutableList<Section>.phone() {

@@ -20,6 +20,7 @@ public final class IdroidApp extends Application {
     public void onCreate() {
         super.onCreate();
         HostPrivilege.init(this);
+        Cores.bind(this);  // the experimental CPU split, read where a command is built
         // Not in :watch, which cannot see the main process's deletions. Before Android 9 the
         // process has no name to ask for, and Settings alone goes on with it.
         if (Build.VERSION.SDK_INT >= 28 && getPackageName().equals(getProcessName()))
