@@ -251,10 +251,36 @@ final class Installer {
         return null;
     }
 
+    /**
+     * The guest daemon journals an install it did not finish and, on the next scan, restores
+     * (or rolls back) that journal instead of installing again; an aborted install therefore
+     * repeats "Installation was interrupted." forever and hides the real error. Drop the
+     * unfinished journals before handing a new copy in, so the next attempt starts clean.
+     */
+    private static void clearStuckTransactions(File home) {
+        File[] entries = new File(home, "root/private/var/mobile/Library/iDroidInstallTransactions").listFiles();
+        if (entries == null) return;
+        for (File entry : entries) {
+            String name = entry.getName();
+            // ".retired-*" is the daemon's own trash; ".committed" is a finished install it retires itself.
+            if (name.startsWith(".retired-") || new File(entry, ".committed").isFile()) continue;
+            Log.i(TAG, "Dropping the unfinished install " + name);
+            deleteTree(entry);
+        }
+    }
+
+    private static void deleteTree(File f) {
+        File[] kids = f.listFiles();
+        if (kids != null) for (File kid : kids) deleteTree(kid);
+        if (!f.delete() && f.exists()) Log.w(TAG, "Cannot remove " + f);
+    }
+
     private static void installHelper(Context context, Device device) {
         Context c = context.getApplicationContext();
         run(device.home(c), () -> {
-            File inbox = new InstallJobs(device.home(c)).inbox;
+            File home = device.home(c);
+            File inbox = new InstallJobs(home).inbox;
+            clearStuckTransactions(home);
             // Use the IPA worker's staging names so recovery can reclaim interrupted copies.
             // Bundled apps keep the guest's error alerts.
             File entry = new File(inbox, InstallJobs.newId());
