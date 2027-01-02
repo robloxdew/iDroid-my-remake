@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>iDroid 个人修改版 · 0.15.5.21</title>
+<title>iDroid 个人修改版 · 0.15.6.22</title>
 <meta name="description" content="iDroid 个人修改版：在上游 tiann/iDroid 上重做主页、开场动画、启动步骤和悬浮球，补全客体部件库，用 PanVK 把 iOS 画面画到 Android 手机上。">
 <link rel="icon" href="idroid-icon.png">
 <link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap">
@@ -276,7 +276,7 @@
       <a href="#history">版本</a>
       <a href="#faq">问答</a>
     </nav>
-    <a class="nav-cta" href="#install">下载 0.15.5.21</a>
+    <a class="nav-cta" href="#install">下载 0.15.6.22</a>
   </div>
 </header>
 
@@ -285,7 +285,7 @@
 <div class="hero">
   <div class="wrap hero-grid">
     <div>
-      <span class="badge"><i></i>v0.15.5.21 · 已发布 · versionCode 2454</span>
+      <span class="badge"><i></i>v0.15.6.22 · 已发布 · versionCode 2461</span>
       <h1>把 iOS 装进<br><em>你的 Android 手机</em></h1>
       <p class="lede">
         在上游 <strong>tiann/iDroid</strong> 上做的个人分支：重新画了主页与开场动画、启动时告诉你走到哪一步、
@@ -294,7 +294,7 @@
       </p>
       <div class="btns">
         <a class="btn btn-primary" href="https://github.com/robloxdew/iDroid-my-remake/releases/latest/download/iDroid-latest.apk">
-          下载 APK · 44.7 MB
+          下载 APK · 44.8 MB
         </a>
         <a class="btn btn-ghost" href="https://github.com/robloxdew/iDroid-my-remake" target="_blank" rel="noopener">查看源码</a>
       </div>
@@ -308,7 +308,7 @@
       <img src="idroid-icon.png" alt="蓝渐变方块里的白色苹果标志">
       <div class="chips">
         <span class="chip">PanVK · 实验性 GPU</span>
-        <span class="chip">213 条目 · hooks 齐全</span>
+        <span class="chip">210 条目 · hooks 齐全</span>
         <span class="chip">GPL-3.0-or-later</span>
       </div>
     </div>
@@ -316,9 +316,9 @@
 
   <div class="wrap">
     <div class="stats">
-      <div class="stat"><b>0.15.5.21</b><span>当前版本（唯一发行版）</span></div>
-      <div class="stat"><b>44.7 MB</b><span>44,712,558 字节</span></div>
-      <div class="stat"><b>213</b><span>APK 条目（官方 208）</span></div>
+      <div class="stat"><b>0.15.6.22</b><span>当前版本（最新发行版）</span></div>
+      <div class="stat"><b>44.8 MB</b><span>44,786,286 字节</span></div>
+      <div class="stat"><b>210</b><span>APK 条目 · 4 个 hooks 齐全</span></div>
       <div class="stat"><b>基于 v0.15.1</b><span>上游 tiann/iDroid</span></div>
     </div>
   </div>
@@ -395,9 +395,9 @@
       </article>
       <article class="feat">
         <div class="ico">11</div>
-        <h3>设置里翻客体的系统文件</h3>
-        <p>一级一级看客体根目录、文件大小与修改时间，小文本文件点开看开头；全程只读，没有终端也能确认某个文件在不在。</p>
-        <span class="tag">GuestTreePage</span>
+        <h3>系统文件：安卓 / iOS 双栏，能改能搬</h3>
+        <p>设置里上段是安卓存储、下段是客体那棵树，两栏各自翻各自记路径。点文件即可预览、分享、用别的应用打开、复制/移动到另一栏、重命名、压缩、解压、看属性、删除；目录末尾还能新建文件夹、整目录搬走或压走——不需要客体在跑，也不需要终端。</p>
+        <span class="tag">FilesPage · FileOps</span>
       </article>
       <article class="feat">
         <div class="ico">12</div>
@@ -480,7 +480,7 @@
       </div>
       <div class="step">
         <h4>直接覆盖</h4>
-        <p>同一把调试证书、versionCode 2454，装过更早的改版包可直接覆盖。</p>
+        <p>同一把调试证书、versionCode 2461，装过更早的改版包可直接覆盖。</p>
       </div>
       <div class="step">
         <h4>首启检测</h4>
@@ -513,7 +513,7 @@
     <p class="mir-note" id="mirHint">
       测速用的是 HTTP Range 只取前 64 KB，不占多少流量；<span style="color:var(--ok)">绿色</span>表示拿到了真文件，
       <span style="color:#B02A2A">红色</span>表示被挡、被限速或返回的不是安装包。<br>
-      镜像之间可能互相「借用」，下完请核对页首的 sha256 再装：<code>ef9d6f60…4c77fff4</code>。
+      镜像之间可能互相「借用」，下完请核对页首的 sha256 再装：<code>7c4c1a2a…c47b1c65</code>。
     </p>
     <div class="panel table-scroll" style="margin-top:18px">
       <table>
@@ -538,17 +538,17 @@
     <div class="panel">
       <div class="kv">
         <div>版本</div>
-        <div class="val">0.15.5.21</div>
+        <div class="val">0.15.6.22</div>
         <div>versionCode</div>
-        <div class="val">2454</div>
+        <div class="val">2461</div>
         <div>包大小</div>
-        <div class="val">44,712,558 字节（44.7 MB）</div>
+        <div class="val">44,786,286 字节（44.8 MB）</div>
         <div>证书 SHA-256</div>
         <div class="val">1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53<button class="copy" data-copy="1E:08:A9:03:AE:F9:C3:A7:21:51:0B:64:EC:76:4D:01:D3:D0:94:EB:95:41:61:B6:25:44:EA:8F:18:7B:59:53">复制</button></div>
         <div>签名主体</div>
         <div class="val">CN=Android Debug, OU=Android, O=US</div>
         <div>sha256</div>
-        <div class="val">ef9d6f60257186d3ce4ff9c9b59014ece3bc57bfe1baba0e5fbb81ba4c77fff4<button class="copy" data-copy="ef9d6f60257186d3ce4ff9c9b59014ece3bc57bfe1baba0e5fbb81ba4c77fff4">复制</button></div>
+        <div class="val">7c4c1a2ac810ba9a85854cb6d9c5e25beb532f8797e36a13d26737e3c47b1c65<button class="copy" data-copy="7c4c1a2ac810ba9a85854cb6d9c5e25beb532f8797e36a13d26737e3c47b1c65">复制</button></div>
       </div>
     </div>
   </div>
@@ -564,11 +564,15 @@
     </div>
     <ul class="tl">
       <li class="now">
-        <h4>0.15.5.21 <span>本轮</span></h4>
+        <h4>0.15.6.22 <span>本轮</span></h4>
+        <p>设置 → 系统文件 从「只读翻目录」变成<b>安卓 / iOS 双栏文件管理器</b>：上段是安卓存储（有「所有文件」权限时就是整机存储，没权限时退回本应用自己的目录并给一行授权入口），下段是客体那棵树，两栏各自记住翻到哪儿、各自显示真实路径。每一行都能动——预览（图片按屏幕抽样解码、文本看前 64 KB）、用其他应用打开、分享、复制到另一栏、移动到另一栏、重命名、压缩成 .zip、解压到这儿、属性、删除；目录末尾还有「这个目录…」，能新建文件夹、整目录搬走/压走/改名/删掉。搬动是真的文件操作：客体根本来就在本机存储上，所以不需要 shell、也不需要客体在跑；复制保持符号链接为链接，失败会把半截副本删掉，解压拒绝越出目标目录的条目；分享走只读 <code>FilesProvider</code>，不复制第二份。同时这一版起<b>不再删任何 Release</b>。</p>
+      </li>
+      <li>
+        <h4>0.15.5.21 <span>上一版</span></h4>
         <p>设置里多了「本地包」：在手机上选一个 .deb，文件原样复制进客体的 <code>/var/mobile/Media/iDroidDeb</code>，客体里点开就能装；宿主这边顺手把包的 ar 归档拆开、解压 <code>control.tar.{gz,xz,zst}</code> 读控制文件，显示包名、版本、架构（本机能不能装），并把 <code>Depends</code> 逐条对照客体 dpkg 的 status 标成已装或缺。这里只投放、不安装——dpkg 的数据库仍归客体。解压用的是纯 Java 的 xz 与 zstd，不带本地库。</p>
       </li>
       <li>
-        <h4>0.15.4.20 <span>上一版</span></h4>
+        <h4>0.15.4.20</h4>
         <p>bootstrap 装完自动写进九个源（OwnGoal、iauth、ElleKit、Chariz、Havoc…），设置里能只读地翻客体系统文件；版本号改成 0.15.4.构建次数。这一版之前的图标改动：桌面图标与启动画面同一份几何（蓝渐变方块 + 白苹果，37dp 占安全区约五成，安卓 13 主题图标也能用）；每次开机把内核、连接、SpringBoard、主屏四段时长记进本地，进度条改按这台机器自己的中位数分段；启动画面右上角可选三行运行信息（内存 PSS / 已运行 / 距上次画面），默认关，开关在设置 → 显示。</p>
       </li>
       <li>
