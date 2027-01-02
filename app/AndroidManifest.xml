@@ -41,6 +41,14 @@
     <!-- The phone's signal, carrier and network type, for iOS's status bar (CellularLink): asked
          when the user turns it on. -->
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- The files page (FilesPage) walks this storage beside the guest's, and copies between them:
+         asked from Settings, and until it is given the page shows only the app's own folder. -->
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE"
+        tools:ignore="ScopedStorage" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="32" />
     <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
     <!-- Normal-level permission on OPLUS/OnePlus devices for receiving non-root stylus side-button
          broadcasts from com.oplus.ipemanager; ignored on other OEMs. -->
@@ -137,6 +145,12 @@
         <provider
             android:name=".AirDropProvider"
             android:authorities="dev.idroid.panel.airdrop"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+        <!-- A file of either side, handed to another app to open or to share (FilesProvider). -->
+        <provider
+            android:name=".FilesProvider"
+            android:authorities="dev.idroid.panel.share"
             android:exported="false"
             android:grantUriPermissions="true" />
         <provider
