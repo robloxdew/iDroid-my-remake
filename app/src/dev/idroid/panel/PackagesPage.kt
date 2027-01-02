@@ -29,7 +29,9 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
     /** What the running system says of it; until it does, its files are asked. */
     private var live: DaemonClient.BootstrapInfo? = null
     private var asked = 0
-    private var layout = DaemonClient.LAYOUT_ROOTHIDE
+    // RootHide has no iOS 18 in its supported range: there the rootless layout is the one that works,
+    // so it is chosen from the start instead of being left for the user to find under a warning.
+    private var layout = if (device.latest()) DaemonClient.LAYOUT_ROOTHIDE else DaemonClient.LAYOUT_ROOTLESS
     private var ownGoal = true
 
     private fun installed() = (live ?: DaemonClient.readLocalBootstrap(root))?.takeIf { it.installed }
@@ -128,14 +130,22 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
         if (tv) return listOf(Section(listOf(install), footer = text(R.string.settings_bootstrap_install_message_tv)))
         return listOf(
             Section(
+                // On iOS 18 rootless is the layout that has it; on the newer system RootHide is.
                 listOf(
-                    layout(R.string.settings_bootstrap_layout_roothide_recommended, DaemonClient.LAYOUT_ROOTHIDE),
-                    layout(R.string.settings_bootstrap_layout_rootless_deprecated, DaemonClient.LAYOUT_ROOTLESS),
+                    if (device.latest())
+                        layout(R.string.settings_bootstrap_layout_roothide_recommended, DaemonClient.LAYOUT_ROOTHIDE)
+                    else
+                        layout(R.string.settings_bootstrap_layout_rootless_recommended, DaemonClient.LAYOUT_ROOTLESS),
+                    if (device.latest())
+                        layout(R.string.settings_bootstrap_layout_rootless_deprecated, DaemonClient.LAYOUT_ROOTLESS)
+                    else
+                        layout(R.string.settings_bootstrap_layout_roothide, DaemonClient.LAYOUT_ROOTHIDE),
                 ),
-                footer = text(
-                    if (layout == DaemonClient.LAYOUT_ROOTLESS) R.string.settings_bootstrap_rootless_warning
-                    else R.string.settings_bootstrap_install_message,
-                ),
+                footer = text(when {
+                    !device.latest() -> R.string.settings_bootstrap_ios18_roothide_note
+                    layout == DaemonClient.LAYOUT_ROOTLESS -> R.string.settings_bootstrap_rootless_warning
+                    else -> R.string.settings_bootstrap_install_message
+                }),
             ),
             Section(listOf(
                 SwitchItem(text(R.string.settings_bootstrap_also_owngoal), ownGoal) { ownGoal = it; a.changed() },

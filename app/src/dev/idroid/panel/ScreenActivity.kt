@@ -4,6 +4,7 @@ package dev.idroid.panel
 
 import android.content.Context
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
@@ -63,8 +64,10 @@ abstract class ScreenActivity : ComponentActivity() {
         val clear = android.graphics.Color.TRANSPARENT
         val style = SystemBarStyle.auto(clear, clear) { dark }
         enableEdgeToEdge(style, style)
-        window.setBackgroundDrawable(
-            ColorDrawable((if (dark) Palette.Dark else Palette.Light).background.toArgb()),
-        )
+        window.setBackgroundDrawable(background(dark))
     }
+
+    /** What fills the window before its first frame: the screen's ground, or a floating window's sheet. */
+    protected open fun background(dark: Boolean): Drawable =
+        ColorDrawable((if (dark) Palette.Dark else Palette.Light).background.toArgb())
 }

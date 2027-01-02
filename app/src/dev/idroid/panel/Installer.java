@@ -741,6 +741,16 @@ final class Installer {
         signal(fifo, (byte)'\n');
     }
 
+    /**
+     * Asks the guest to register its apps again, which is what uicache does here: a byte on the
+     * installer daemon's wake FIFO, on which it scans the inbox and rebuilds its app database.
+     */
+    static boolean rebuildIconCache(Context c) {
+        Device d = Device.current(c);
+        if (!d.supportsIpa() || !d.installed(c)) return false;
+        return signal(new File(new InstallJobs(d.home(c)).inbox, ".wake"), (byte)'1');
+    }
+
     static boolean quickAction(Context c, byte command) {
         return signal(new File(Device.current(c).home(c), "quick-actions.fifo"), command);
     }

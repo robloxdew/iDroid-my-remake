@@ -48,7 +48,7 @@ import kotlin.concurrent.thread
  * from another is an activity of its own above it, so that going back shows where it leads. They are
  * a task of their own (AndroidManifest.xml): opening them leaves iOS's where it is.
  */
-class SettingsActivity : ScreenActivity() {
+open class SettingsActivity : ScreenActivity() {
     private lateinit var model: String
     private lateinit var entry: Pages
     private lateinit var page: SettingsPage
@@ -224,8 +224,9 @@ class SettingsActivity : ScreenActivity() {
 
     // ---- where rows lead ----
 
-    internal fun open(page: Pages, focus: String? = null) =
-        startActivity(Intent(this, SettingsActivity::class.java).putExtra(EXTRA_PAGE, page.name).putExtra(EXTRA_FOCUS, focus))
+    internal open fun open(page: Pages, focus: String? = null) = startActivity(
+        Intent(this, SettingsActivity::class.java).putExtra(EXTRA_PAGE, page.name).putExtra(EXTRA_FOCUS, focus),
+    )
 
     /** [screen] as if the app had just been started with it: what of the system was shown is over. */
     internal fun reopen(screen: Intent) {
@@ -262,6 +263,6 @@ class SettingsActivity : ScreenActivity() {
 
     companion object {
         internal const val EXTRA_PAGE = "page"
-        private const val EXTRA_FOCUS = "focus"
+        internal const val EXTRA_FOCUS = "focus"
     }
 }

@@ -28,6 +28,7 @@ import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -441,9 +442,74 @@ final class DaemonClient {
         return new UninstallResult(roots, deleted, rebootScheduled);
     }
 
+    // ---- What the running system is asked to do with itself ----
+
+    /** A guest process as {@code processes.list} reports it. */
+    static final class GuestProcess {
+        final int pid;
+        final String name;
+
+        GuestProcess(int pid, String name) {
+            this.pid = pid;
+            this.name = name;
+        }
+    }
+
+    /**
+     * The guest's processes whose name holds {@code filter}, by {@code processes.list}: enough to
+     * find SpringBoard, whose restart is a respring. Empty when the daemon has no such list.
+     */
+    List<GuestProcess> processes(String filter, int timeoutMs) throws IOException {
+        Map<String, Object> params = new LinkedHashMap<>();
+        if (filter != null && !filter.isEmpty()) params.put("filter", filter);
+        Map<String, Object> result = call("processes.list", params, timeoutMs);
+        List<GuestProcess> found = new ArrayList<>();
+        Object listed = result.get("processes");
+        if (!(listed instanceof List)) return found;
+        for (Object entry : (List<?>) listed) {
+            Map<String, Object> process = asMap(entry);
+            if (process == null) continue;
+            int pid = (int) asLong(process.get("pid"), -1);
+            if (pid < 2) continue;
+            String name = asString(process.get("name"));
+            if (name == null) name = asString(process.get("comm"));
+            if (name == null) name = asString(process.get("executable"));
+            found.add(new GuestProcess(pid, name == null ? "" : name));
+        }
+        return found;
+    }
+
+    /** Signals one guest process, by {@code processes.kill}; {@code signal} is a name such as KILL. */
+    void signalProcess(int pid, String signal, int timeoutMs) throws IOException {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("pid", Integer.valueOf(pid));
+        params.put("signal", signal);
+        call("processes.kill", params, timeoutMs);
+    }
+
+    /**
+     * Runs one of the daemon's allowed programs in the guest, by {@code processes.spawn}: {@code ps},
+     * or the bootstrap's {@code launchctl}, whose shims turn a SpringBoard kickstart into sbreload.
+     * Returns its stdout, which is empty for a program that says nothing.
+     */
+    String spawn(String executable, String[] arguments, int timeoutMs) throws IOException {
+        Map<String, Object> params = new LinkedHashMap<>();
+        params.put("executable", executable);
+        params.put("arguments", new ArrayList<>(Arrays.asList(arguments)));
+        params.put("timeout_ms", Integer.valueOf(Math.max(100, Math.min(10000, timeoutMs))));
+        Map<String, Object> result = call("processes.spawn", params, timeoutMs + 2000);
+        int exit = (int) asLong(result.get("exit_code"), -1);
+        String out = asString(result.get("stdout"));
+        String err = asString(result.get("stderr"));
+        if (exit != 0) {
+            throw new IOException(executable + " in the guest exited " + exit
+                    + (err != null && !err.isEmpty() ? ": " + err : ""));
+        }
+        return out == null ? "" : out;
+    }
+
     /** Sends a single JSON RPC call to {@code POST /v1/rpc} and returns its {@code result} object. */
-    Map<String, Object> call(String method, Map<String, Object> params, int timeoutMs) throws IOException {
-        String id = String.valueOf(NEXT_ID.getAndIncrement());
+    Map<String, Object> call(String method, Map<String, Object> params, int timeoutMs) throws IOException {        String id = String.valueOf(NEXT_ID.getAndIncrement());
         byte[] requestBytes = buildRpcRequest(method, params, id);
         byte[] responseBytes = transport.exchange(requestBytes, timeoutMs);
         HttpResponse response = parseHttpResponse(responseBytes);

@@ -2,24 +2,14 @@
 
 package dev.idroid.panel
 
-import android.animation.ValueAnimator
-import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.Canvas
-import android.graphics.Paint
 import android.os.Build
-import android.os.SystemClock
-import android.util.TypedValue
-import android.view.Gravity
-import android.view.HapticFeedbackConstants
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.Button
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -31,10 +21,8 @@ import androidx.compose.ui.graphics.toArgb
 import dev.idroid.panel.ui.GlassTier
 import dev.idroid.panel.ui.Palette
 import dev.idroid.panel.ui.dp
-import dev.idroid.panel.ui.name
 import dev.idroid.panel.ui.pressed
 import dev.idroid.panel.ui.shape
-import kotlin.concurrent.thread
 
 /** What the running system can be told without its gestures: a panel of buttons over it, and the button that opens it. */
 internal class GuestQuickActions(private val activity: MainActivity, private val panel: PanelView) {
@@ -45,7 +33,8 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
     private var floating: QuickButton? = null
     private var active = false
     private var dialog: Dialog? = null
-    private var restarting = false
+    /** The power menu a tap on the panel's last button opens. */
+    private val power = GuestPowerMenu(activity, ::updateButton)
 
     fun setActive(active: Boolean) {
         this.active = active
@@ -58,7 +47,7 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
     }
 
     private fun updateButton() {
-        val show = active && !restarting && dialog == null && prefs.getBoolean(QuickButton.ENABLED, true)
+        val show = active && dialog == null && !power.isOpen && prefs.getBoolean(QuickButton.ENABLED, true)
         if (show && floating == null) {
             floating = QuickButton(activity, prefs, ::show, panel)
                 .also { it.attach(activity.findViewById(android.R.id.content)) }
@@ -72,7 +61,7 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
     }
 
     fun show() {
-        if (restarting || dialog?.isShowing == true) return
+        if (power.isOpen || dialog?.isShowing == true) return
         val shown = Board()
         dialog = shown
         shown.setOnDismissListener {
@@ -86,25 +75,6 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
     private fun guest(command: Char) {
         if (!Installer.quickAction(activity, command.code.toByte()))
             Toast.makeText(activity, R.string.nav_unavailable, Toast.LENGTH_SHORT).show()
-    }
-
-    private fun restart() {
-        if (restarting) return
-        restarting = true
-        close()
-        val app = activity.applicationContext
-        thread(name = "restart guest") {
-            Kernel.restartPhone(app)
-            activity.runOnUiThread { if (!activity.isFinishing && !activity.isDestroyed) activity.recreate() }
-        }
-    }
-
-    private fun confirmRestart(both: Boolean) {
-        Dialogs.danger(
-            Dialogs.builder(activity).setMessage(if (both) R.string.companion_restart else R.string.nav_confirm_restart)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok) { _, _ -> restart() }.show(),
-        )
     }
 
     /** The panel, which lets the picture behind it through where Android blurs that. */
@@ -131,7 +101,9 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
             val more = more()
             rows.addView(LinearLayout(activity).apply {
                 for (action in more) addView(action, LinearLayout.LayoutParams(0, size, 1f).apply { marginEnd = dp(GAP) })
-                addView(HoldToRestart(more, width - 2 * dp(14)), LinearLayout.LayoutParams(0, size, 1f))
+                // 电源：点一下弹出重启、注销主屏幕、关机、重建图标缓存的菜单。
+                addView(button(R.drawable.nav_restart, R.string.nav_power_menu).to(::openPower),
+                    LinearLayout.LayoutParams(0, size, 1f))
             }, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(14) })
             setContentView(ScrollView(activity).apply {
                 isVerticalScrollBarEnabled = false
@@ -178,8 +150,17 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
             }
             add(button(R.drawable.nav_settings, R.string.settings_title).to {
                 activity.unpinIfPinned()
-                activity.startActivity(Intent(activity, SettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // 设置作为悬浮窗口盖在 iOS 上，不再另开一整页。
+                activity.startActivity(
+                    Intent(activity, FloatingSettingsActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
             })
+        }
+
+        /** Closes the board, then opens the power menu over the panel. */
+        private fun openPower() {
+            close()
+            power.show()
         }
 
         private fun <T : View> T.to(action: () -> Unit) = apply {
@@ -208,118 +189,10 @@ internal class GuestQuickActions(private val activity: MainActivity, private val
             tooltipText = contentDescription
         }
 
-        /**
-         * It fills while it is held. Release, leaving it, a second finger or closing the panel cancels that.
-         * A touch makes it as wide as the [room] of its row, where those [beside] it were, and only then it
-         * has words: that it is to be held. They stay for a moment, to be read after a mere tap.
-         */
-        @SuppressLint("ClickableViewAccessibility")
-        private inner class HoldToRestart(private val beside: List<View>, room: Int) : LinearLayout(activity) {
-            private val says = Device.current(activity).words(activity.getString(R.string.nav_restart))
-            private val words = name(activity, says, 14f, 18f, 600, palette.danger).apply { isSingleLine = true }
-            private val wordsWidth = words.run {
-                val most = room - dp(24 + 8 + 2 * 14)
-                measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
-                // What to do can be at the end of them: long ones get smaller and are not cut.
-                if (measuredWidth > most) setTextSize(TypedValue.COMPLEX_UNIT_PX, textSize * most / measuredWidth)
-                measuredWidth.coerceAtMost(most)
-            }
-            private var open = 0f
-            private val opening = ValueAnimator().apply {
-                duration = 220
-                addUpdateListener { open(it.animatedValue as Float) }
-            }
-            private val shut = Runnable { openTo(0f) }
-            private val paint = Paint().apply { color = palette.danger.copy(alpha = .28f).toArgb() }
-            private var since = 0L
-            private val fire = Runnable {
-                if (since == 0L || !isShown) return@Runnable
-                cancel()
-                performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
-                if (Kernel.companionRunning(activity)) confirmRestart(true) else restart()
-            }
-
-            init {
-                gravity = Gravity.CENTER
-                contentDescription = says
-                tooltipText = says
-                background = shape(palette.fill, dp(26))
-                clipToOutline = true
-                addView(icon(R.drawable.nav_restart, palette.danger), LayoutParams(dp(24), dp(24)))
-                addView(words, LayoutParams(0, WRAP_CONTENT))
-                // Keyboard and accessibility users confirm in a dialog instead of holding the screen.
-                setOnClickListener { confirmRestart(Kernel.companionRunning(activity)) }
-            }
-
-            private fun openTo(end: Float) {
-                opening.cancel()
-                opening.setFloatValues(open, end)
-                opening.start()
-            }
-
-            private fun open(part: Float) {
-                open = part
-                for (view in beside) {
-                    view.alpha = 1 - part
-                    view.updateLayout { weight = 1 - part; marginEnd = Math.round((1 - part) * dp(GAP)) }
-                }
-                words.alpha = part
-                words.updateLayout { width = Math.round(part * wordsWidth); marginStart = Math.round(part * dp(8)) }
-            }
-
-            private fun View.updateLayout(change: LayoutParams.() -> Unit) {
-                layoutParams = (layoutParams as LayoutParams).apply(change)
-            }
-
-            private fun cancel() {
-                if (since == 0L) return
-                since = 0
-                removeCallbacks(fire)
-                postDelayed(shut, READ_MS)
-                invalidate()
-            }
-
-            override fun onDetachedFromWindow() {
-                cancel()
-                removeCallbacks(shut)
-                opening.cancel()
-                super.onDetachedFromWindow()
-            }
-
-            override fun getAccessibilityClassName(): CharSequence = Button::class.java.name
-
-            override fun onTouchEvent(event: MotionEvent): Boolean {
-                when (event.actionMasked) {
-                    MotionEvent.ACTION_DOWN -> {
-                        removeCallbacks(shut)
-                        openTo(1f)
-                        since = SystemClock.uptimeMillis()
-                        postDelayed(fire, HOLD_MS)
-                        invalidate()
-                    }
-                    MotionEvent.ACTION_MOVE ->
-                        if (event.x < 0 || event.y < 0 || event.x >= width || event.y >= height) cancel()
-                    else -> cancel()
-                }
-                return true
-            }
-
-            override fun dispatchDraw(canvas: Canvas) {
-                if (since != 0L) {
-                    val done = width * ((SystemClock.uptimeMillis() - since).toFloat() / HOLD_MS).coerceAtMost(1f)
-                    val start = if (layoutDirection == LAYOUT_DIRECTION_RTL) width - done else 0f
-                    canvas.drawRect(start, 0f, start + done, height.toFloat(), paint)
-                    postInvalidateOnAnimation()
-                }
-                super.dispatchDraw(canvas)
-            }
-        }
     }
 
     companion object {
         const val ACTION = "dev.idroid.panel.GUEST_QUICK_ACTIONS"
-        private const val HOLD_MS = 1500L
-        private const val READ_MS = 1500L
         /** Between the buttons of the last row, in dp. */
         private const val GAP = 10
     }
