@@ -393,6 +393,8 @@
     <string name="settings_bootstrap_layout_roothide_recommended">RootHide (Recommended)</string>
     <string name="settings_bootstrap_layout_rootless">Rootless</string>
     <string name="settings_bootstrap_layout_rootless_deprecated">Rootless (Deprecated)</string>
+    <string name="settings_bootstrap_layout_rootless_recommended">Rootless (Recommended)</string>
+    <string name="settings_bootstrap_ios18_roothide_note">RootHide does not support iOS 18: on this system the bootstrap is installed rootless, under /var/jb.</string>
     <string name="settings_bootstrap_rootless_warning">The Rootless bootstrap has incomplete compatibility with newer iOS versions and may cause issues. Installing RootHide is strongly recommended.</string>
     <string name="settings_bootstrap_install">Install Bootstrap…</string>
     <string name="settings_bootstrap_install_title">Install Bootstrap</string>

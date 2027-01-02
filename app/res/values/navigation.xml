@@ -37,4 +37,12 @@
     <string name="companion_alarms">Sync new Apple Watch alarms</string>
     <string name="companion_alarms_detail">New one-time alarms stay in step while both are connected. After a restart, open the alarm list on each of them first. Stopping one in its first minute can stop both.</string>
     <string name="nav_clip">Paste text to iOS</string>
+    <string name="nav_power_menu">Power</string>
+    <string name="nav_power_restart">Restart</string>
+    <string name="nav_respring">Log out Home Screen</string>
+    <string name="nav_power_off">Power off</string>
+    <string name="nav_power_off_confirm">%1$s will be switched off. Its data stays, and the next start boots it again.</string>
+    <string name="nav_rebuild_icons">Rebuild icon cache</string>
+    <string name="nav_action_done">%1$s was requested</string>
+    <string name="nav_action_failed">%1$s failed: %2$s</string>
 </resources>

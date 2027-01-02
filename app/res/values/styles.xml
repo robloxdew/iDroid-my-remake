@@ -19,4 +19,15 @@
         <item name="android:backgroundDimEnabled">false</item>
         <item name="android:windowAnimationStyle">@style/Animation.Idroid.Dialog</item>
     </style>
+    <!-- 设置作为悬浮窗口盖在 iOS 上：一个圆角玻璃浮窗，而不是整页的设置界面。 -->
+    <style name="Theme.Idroid.Floating" parent="@style/Theme.Idroid">
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.35</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Idroid.Sheet</item>
+        <item name="android:windowCloseOnTouchOutside">false</item>
+    </style>
 </resources>
