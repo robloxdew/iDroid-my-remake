@@ -21,7 +21,7 @@ import kotlin.concurrent.thread
 /** The bootstrap: what packages and tweaks need in the system, put there and removed by the daemon in it. */
 internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
     override val title = R.string.settings_bootstrap_section
-    override val available get() = (device.ios() || device == Device.TV) && device.installed(a)
+    override val available get() = (device.ios() || device == Device.TV) && device.latest() && device.installed(a)
 
     private val root = File(Kernel.home(a), "root")
     /** What the running system says of it; until it does, its files are asked. */
@@ -80,7 +80,7 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
     }
 
     private fun completed(now: DaemonClient.BootstrapInfo): List<Section> {
-        val tweaks = DaemonClient.TWEAKS_ENABLED + device.model
+        val tweaks = DaemonClient.TWEAKS_ENABLED + device.key()
         val pending = BootstrapAccounts.pending(root) && !BootstrapAccounts.usesDefaultPassword(root)
         return listOf(
             Section(
@@ -340,7 +340,7 @@ internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
             }.show())
     }
 
-    private fun forgetTweaks() = panel.edit().putBoolean(DaemonClient.TWEAKS_ENABLED + device.model, false).apply()
+    private fun forgetTweaks() = panel.edit().putBoolean(DaemonClient.TWEAKS_ENABLED + device.key(), false).apply()
 
     /** What the daemon says of an installation while it goes on. */
     private inner class Progress {
