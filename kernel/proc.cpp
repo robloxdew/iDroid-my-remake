@@ -2446,6 +2446,9 @@ bool is_protected_daemon(const char* path) {
       "configd",              "logd",                "tccd",             "securityd",
       "notifyd",              "distnoted",           "fseventsd",        "containermanagerd",
       "cfprefsd",             "lsd",                 "trustd",           "timed",
+      // iOS 18's own install path: lsd hands a new bundle to installd/installcoordinationd,
+      // and killing either one mid-install turns into "Installation was interrupted." (#install)
+      "installd",             "installcoordinationd",
       "powerd",               "powerexceptionsd",    "UserEventAgent",   "mDNSResponder",
       "audiomxd",             "iconservicesagent",   "pkd",              "fontservicesd",
       "keybagd",              "usermanagerd",        "MobileFileIntegrity", "apfs_iosd",
