@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_cores">把客体锁在大核上</string>
+    <string name="settings_cores_detail">实验性，给天玑 700（MT6833：两颗 Cortex-A76、六颗 A55、Mali-G57 MC2）。用的是修 Exynos 990 那件事的同一个工具 /system/bin/taskset：ikernel 和它启动的一切锁在两颗 A76 上，显示与视频宿主放在 A55 上，于是 iOS 的线程不会再被调度到小核、大核却空着。安卓的调度器和内核一个字节都没改，关掉就把掩码恢复原样；已经在运行的系统要用启动时那份掩码，重启一次才换过来。</string>
+    <string name="settings_cores_unsupported">不是天玑 700，保持原样</string>
+</resources>
