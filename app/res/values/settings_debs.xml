@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Package files put into the guest from the phone's storage (InboxPage): what a .deb says of
+     itself, read by the host from its control member, and where it lands in the guest. -->
+<resources>
+    <string name="settings_debs_title">Local packages</string>
+    <string name="settings_debs_pick">Choose a .deb</string>
+    <string name="settings_debs_detail">A package file is copied into the guest\'s own Media folder, where its file browser and its package manager find it. Nothing is installed from here: dpkg\'s database stays the guest\'s, so a package that turns out wrong can be left alone rather than half-installed.</string>
+    <string name="settings_debs_here">In the guest</string>
+    <string name="settings_debs_empty">Nothing has been put here yet.</string>
+    <string name="settings_debs_hint">Tap one to see its name, version, architecture and what it depends on.</string>
+    <string name="settings_debs_added_title">Landed in the guest</string>
+    <string name="settings_debs_after">To install it, open /var/mobile/Media/iDroidDeb in the guest\'s file browser and tap the package, or install it from Irisin.</string>
+    <string name="settings_debs_failed_title">Not put in</string>
+    <string name="settings_debs_denied">This app may not read that file.</string>
+    <string name="settings_debs_unread">The control file could not be read: %1$s</string>
+    <string name="settings_debs_package">Package: %1$s %2$s</string>
+    <string name="settings_debs_arch">Architecture: %1$s (%2$s)</string>
+    <string name="settings_debs_arch_ok">this device installs it</string>
+    <string name="settings_debs_arch_odd">not for this device</string>
+    <string name="settings_debs_size">Size: %1$s</string>
+    <string name="settings_debs_path">In the guest: %1$s</string>
+    <string name="settings_debs_depends">Depends on: ✓ installed, · missing</string>
+    <string name="settings_debs_missing">(missing)</string>
+    <string name="settings_debs_more">…and %1$d more not listed.</string>
+    <string name="settings_debs_no_bootstrap">No bootstrap in the guest yet, so what is already installed cannot be told.</string>
+    <string name="home_group_debs">Packages</string>
+</resources>
