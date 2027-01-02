@@ -776,6 +776,7 @@ final class Gpu {
 
     /** The host started in `dir`, its output added to `log`, its caches (compiled pipelines) under HOME. */
     private static Process launch(List<String> cmd, File dir, File log, boolean small) throws IOException {
+        Cores.hosts(cmd);  // Dimensity 700, if asked for: the A55s, leaving the A76 pair to the guest
         File mesaCache = new File(dir, ".cache/mesa");
         mesaCache.mkdirs();
         ProcessBuilder b = new ProcessBuilder(cmd)

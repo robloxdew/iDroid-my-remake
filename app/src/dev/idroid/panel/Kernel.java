@@ -453,6 +453,7 @@ final class Kernel {
         try {
             LogShare.beforeBoot(home);
             Pin.wrap(cmd);  // S20: keep ikernel and its guests off the M5 cores (#1961)
+            Cores.guest(cmd);  // Dimensity 700, if asked for: the A76 pair, not the A55s
             ProcessBuilder builder = new ProcessBuilder(cmd);
             String hole = device == Device.PHONE && (display != null || !PhoneDisplay.panel(extra))
                     ? Device.cameraHole(c, display) : null;
