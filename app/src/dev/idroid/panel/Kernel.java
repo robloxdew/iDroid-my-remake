@@ -249,7 +249,9 @@ final class Kernel {
         // installation (postinst /bin/sh scripts and in-session terminal spawns) works without
         // a reboot; all --packages paths are no-ops when no bootstrap root exists, and --tweaks
         // stays gated separately below on an installed bootstrap + explicit opt-in.
-        boolean packages = !safe && (device.ios() || device == Device.TV) && device.latest();
+        // 老系统（iOS 18.6.2）也要有：bootstrap 与 Irisin 的路径都在客体里，与系统版本无关，
+        // 只有「这版没在上面跑过」这一条旧理由；关着的开关本来就要用户自己去打开。
+        boolean packages = !safe && (device.ios() || device == Device.TV);
         PhoneDisplay display = null, lighter = null;
         boolean autoQuality = false;
         String macPanelSpec = null;

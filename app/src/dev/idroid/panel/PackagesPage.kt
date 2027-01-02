@@ -21,7 +21,9 @@ import kotlin.concurrent.thread
 /** The bootstrap: what packages and tweaks need in the system, put there and removed by the daemon in it. */
 internal class PackagesPage(a: SettingsActivity) : SettingsPage(a) {
     override val title = R.string.settings_bootstrap_section
-    override val available get() = (device.ios() || device == Device.TV) && device.latest() && device.installed(a)
+    // iOS 18.6.2 也放进来：bootstrap 装在 /var/jb，与系统版本无关；Irisin 的注入在 18 上
+    // 上游只核过符号、没实跑过，所以第一页的说明照实写。
+    override val available get() = (device.ios() || device == Device.TV) && device.installed(a)
 
     private val root = File(Kernel.home(a), "root")
     /** What the running system says of it; until it does, its files are asked. */
