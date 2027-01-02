@@ -28,6 +28,7 @@ internal class MainPage(a: SettingsActivity) : SettingsPage(a) {
             page(Pages.HARDWARE),
             page(Pages.LANGUAGE, AppLanguage.summary(a)),
             page(Pages.FILES),
+            page(Pages.DEBS),
         )),
         Section(listOfNotNull(page(Pages.SUPPORT), page(Pages.ABOUT, UpdateCheck.currentVersion(a)))),
         Section(listOf(action(
