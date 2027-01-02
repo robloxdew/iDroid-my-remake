@@ -218,6 +218,27 @@ iOS 里点关机、系统自己结束，或设置里的「关闭所有实例」�
   不是 mt6833、缺一档、或者没有 taskset，都显示成「不是天玑 700，保持原样」，开关不出现。
   行下方会写出算出来的掩码（如 `A76 6,7 / A55 0,1,2,3,4,5`）。
 
+## 16. 0.15.6.x——iOS 18 默认 rootless，悬浮球换成电源菜单，设置变成浮窗
+
+- **iOS 18 的软件包与环境默认选 rootless**：RootHide 的支持范围里没有 iOS 18，
+  以前这一页默认停在 RootHide，还写着「Rootless（已弃用）」。现在按客体系统判定：
+  iOS 18 进来就是 **Rootless（推荐）**，行也排在最前，脚注说明 RootHide 不支持这套系统；
+  iOS 27 那边维持原样（RootHide 推荐）。
+- **悬浮球最后那颗按钮点一下出电源菜单**：以前要按住 1.5 秒才重启，失败率高也不好发现。
+  现在轻点弹出四项——**重启 / 注销主屏幕 / 关机 / 重建图标缓存**：
+  - 重启：`Kernel.restartPhone`，还是整台客体重开；
+  - 注销主屏幕：走客体 daemon 的 `processes.spawn` 让引导环境的 `launchctl`
+    执行 `kickstart -k system/com.apple.SpringBoard`，它的 shim 会转成 `sbreload`；
+    没有引导环境时退到 `processes.list` 找到 SpringBoard 再 `processes.kill`，
+    launchd 同样会把它拉起来；
+  - 关机：`Kernel.switchTo` 停掉客体，回到 iDroid 主页，数据保留；
+  - 重建图标缓存：往客体安装器的 `.wake` FIFO 写一个字节，让它重扫 inbox、
+    重新登记应用——就是这里的 `uicache` 做的事。
+  四项都有失败提示（`nav_action_failed`），不会静默失败。
+- **设置不再另开一整页**：`FloatingSettingsActivity` 用悬浮窗主题盖在 iOS 上，
+  宽 92%、高 86%、居中、背后压暗、28dp 圆角，内容还是原来那套设置页，
+  从里面点进的分页也是一层层浮窗，返回就关掉一层。功能一个没少，只是不再是整屏页面。
+
 ## 安装与签名
 
 - 与以往改版**同一把调试证书**：
